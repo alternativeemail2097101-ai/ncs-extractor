@@ -140,19 +140,14 @@ header h1{font-size:17px}}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats div{border:1px solid var(--line);border-radius:var(--r);padding:10px;text-align:center}.stats b{display:block;font-size:26px;color:var(--p)}.stats span{font-size:12px;color:var(--mut)}
 .sum summary,.sum .done{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;margin:0;border-bottom:1px solid var(--line);cursor:pointer}.sum .done{cursor:default;color:var(--mut)}.sum summary span::after{content:' ▾'}
 .sum details>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;padding:8px 0}
+#dlg{width:min(640px,94%);max-width:640px;max-height:90vh;padding:20px}#dlg details{border-bottom:1px solid var(--line)}#dlg summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;color:var(--p);cursor:pointer}#dlg summary::after{content:"▾"}#dlg details[open] summary::after{content:"▴"}#dlg ul{margin:0 0 12px;padding-left:20px}#dlg li{margin:6px 0;line-height:1.5}
+.hist{width:min(560px,94%);max-height:85vh;padding:20px}.hist p{border-bottom:1px solid var(--line);padding-bottom:8px;overflow-wrap:anywhere}
 </style></head><body class="locked"><div id="lock"></div>
-<header><img src="icon-192.png" alt=""><div class="ttl"><h1>NCS Extractor</h1><small>Nerve conduction study data capture for research</small></div><div class="hb"><button type="button" class="btn g" id="help" aria-label="How to use" title="How to use"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 116 0c0 2-3 2-3 5M12 18h.01"/></svg><span>How to use</span></button><button type="button" class="btn g" id="so" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Settings</span></button><button type="button" class="btn g" id="lk" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/></svg><span>Lock</span></button></div></header>
+<header><img src="icon-192.png" alt=""><div class="ttl"><h1>NCS Extractor</h1></div><div class="hb"><button type="button" class="btn g" id="help" aria-label="How to use" title="How to use"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 116 0c0 2-3 2-3 5M12 18h.01"/></svg><span>How to use</span></button><button type="button" class="btn g" id="so" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Settings</span></button><button type="button" class="btn g" id="lk" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/></svg><span>Lock</span></button></div></header>
 <nav id="nav" aria-label="Main"><button type="button" data-v="sum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M3 20h18"/></svg><span>Summary</span></button><button type="button" data-v="records"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-4 3-6 6-6s6 2 6 6M16 8h5M16 12h5"/></svg><span>Records</span></button><button type="button" data-v="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M9 5v14"/></svg><span>All data</span></button></nav><div class="bar top"><div class="tg" role="group" aria-label="Add data"><h2>Add data</h2><div><label class="btn g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add files<input id="up" type="file" multiple accept="image/*,.pdf,.docx" hidden></label><label class="btn g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg>Take photo<input id="cam" type="file" accept="image/*" capture="environment" hidden></label><button class="btn g" id="nw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM12 11v6M9 14h6"/></svg>Add patient</button></div></div><div class="tg" role="group" aria-label="Save and export"><h2>Save and export</h2><div><label class="btn g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg>Open file<input id="op" type="file" accept=".xlsx,.json" hidden></label><button class="btn g" id="bs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7M8 20v-6h8v6"/></svg>Save work</button><button class="btn" id="bv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg>Download</button></div></div></div><div id="st" role="status"></div><div id="saved"></div><main id="main"></main><dialog id="crop"></dialog><div id="print"></div><dialog id="inc"></dialog>
-<dialog id="set"><div class="dh"><h2>Settings</h2><form method="dialog"><button class="btn g">Close</button></form></div><section><h3>Data entry</h3><label class="row"><span><b>Check before adding</b><small>Review values read from a file first</small></span><input type="checkbox" role="switch" id="chk"></label><div class="row"><span><b>Patient information</b><small>Choose which details you record</small></span><button type="button" class="btn g" id="fl">Edit fields</button></div></section><section><h3>Downloads</h3><label class="row"><span><b>Remove identifiers</b><small>Leave names, IC, RN and free text out</small></span><input type="checkbox" role="switch" id="anon"></label><label class="row"><span><b>Mark abnormal values</b><small>Flag results outside your limits</small></span><input type="checkbox" role="switch" id="mk"></label></section><section><h3>Abnormal values</h3><div class="row"><span><b>Limits and flag style</b><small>Normal ranges and how results are marked</small></span><button type="button" class="btn g" id="rf">Open</button></div></section><section><h3>This device</h3><small id="off">Offline use: not ready yet</small><div class="row"><span><b>Erase data</b><small>Removes the password and all saved records</small></span><button type="button" class="btn g danger" id="wipe">Erase</button></div></section></dialog>
+<dialog id="set"><div class="dh"><h2>Settings</h2><form method="dialog"><button class="btn g">Close</button></form></div><section><h3>Data entry</h3><label class="row"><span><b>Your initials</b><small>Recorded against changes made on this device</small></span><input id="who" maxlength="12" style="width:112px"></label><label class="row"><span><b>Check before adding</b><small>Review values read from a file first</small></span><input type="checkbox" role="switch" id="chk"></label><div class="row"><span><b>Patient information</b><small>Choose which details you record</small></span><button type="button" class="btn g" id="fl">Edit fields</button></div></section><section><h3>Downloads</h3><label class="row"><span><b>Remove identifiers</b><small>Leave names, IC, RN and free text out</small></span><input type="checkbox" role="switch" id="anon"></label><label class="row"><span><b>Mark abnormal values</b><small>Flag results outside your limits</small></span><input type="checkbox" role="switch" id="mk"></label></section><section><h3>Abnormal values</h3><div class="row"><span><b>Limits and flag style</b><small>Normal ranges and how results are marked</small></span><button type="button" class="btn g" id="rf">Open</button></div></section><section><h3>This device</h3><small id="off">Offline use: not ready yet</small><div class="row"><span><b>Erase data</b><small>Removes all saved records on this device</small></span><button type="button" class="btn g danger" id="wipe">Erase</button></div></section></dialog>
 <dialog id="flds"></dialog><dialog id="pm"></dialog><dialog id="exp"></dialog>
-<dialog id="dlg"><h2>How to use</h2><ol>
-<li>After reading, check and correct the values (can be turned off in <b>Settings</b>), then choose for each record: add as new, add into or replace an existing one, or do not add.</li><li><b>Open file</b> loads an earlier Excel export or saved work.</li><li>Open <b>Settings</b>, then <b>Limits and flag style</b>, and enter your lab's normal limits. Values outside them are marked.</li><li><b>Add files</b> for one patient at a time, in page order. Flatten the page, shoot from directly above, and avoid shadows.</li>
-<li>The <b>MNSI</b> tab scores the questionnaire and foot examination. Tap an answer; tap it again to clear it. <b>One at a time</b> moves on after each answer. <b>Hand to patient</b> shows only the Malay questions.</li><li><b>Download or share</b> lets you pick the patients and whether to include NCS results, either MNSI part, or both. To combine files, use <b>Open file</b> and choose <b>Add into</b>.</li><li><b>Join pages.</b> If a page lands in a new record, open it and use "Merge into".</li>
-<li><b>Check</b> every value against the picture. Yellow rows need special attention, but an unmarked value can still be wrong.</li>
-<li>Type handwritten details into <b>Patient details</b>.</li>
-<li>Tick <b>Checked</b>, then open <b>All data</b> to edit everything in tables. Press <b>Download</b> to save or share.</li>
-<li>Work is <b>autosaved</b>, encrypted, on this device only. Use one tab at a time. Clearing browser data erases it, so <b>Save work</b> regularly as a backup. Saved and exported files are not encrypted.</li><li>The password is asked again 5 hours after you last entered it.</li></ol>
-<p>"Remove identifiers" leaves names, IC, RN, birth dates, staff names and free text out of the Excel and PDF files. Saved work always keeps them.</p><form method="dialog" class="dbtn"><button class="btn">Close</button></form></dialog>
+<dialog id="dlg"><div class="dh"><h2>How to use</h2><form method="dialog"><button class="btn g">Close</button></form></div><p>Complete section 1 once, then follow sections 2 to 4 for each patient. The remaining sections cover review, export and data protection.</p><details open><summary>1. Set up before first use</summary><ul><li>Open <b>Settings</b>, then <b>Limits and flag style</b>, and enter your laboratory’s approved reference limits. Values are not marked as abnormal until limits are entered.</li><li>Under <b>Settings</b>, choose the patient details to record and whether to review values before they are added.</li></ul></details><details><summary>2. Capture a report</summary><ul><li>Select <b>Add files</b> or <b>Take photo</b>. Process one patient at a time, with pages in order.</li><li>Photograph each page flat, from directly above, in even light without shadows.</li><li>When prompted, check the values that were read, then add them as a new record, add to or replace an existing record, or discard them.</li><li>If pages of one report created separate records, open one and use <b>Merge into</b>.</li></ul></details><details><summary>3. Verify the record</summary><ul><li>Compare <b>every value</b> with the original report. Highlighted rows need particular attention, but unmarked values can also be wrong.</li><li>Enter handwritten information under <b>Patient details</b>.</li><li>Enter your initials in <b>Settings</b>. Later corrections appear under <b>Change history</b> and in the Excel <b>History</b> sheet.</li><li>Review any warning about a repeated RN or IC number. It may be a duplicate or a repeat visit.</li><li>Tick <b>Checked against originals</b> only after verification is complete.</li></ul></details><details><summary>4. Complete the MNSI</summary><ul><li>Open the <b>MNSI</b> tab to record the questionnaire (part A) and foot examination (part B). Tap an answer again to clear it.</li><li><b>One at a time</b> advances after each answer. <b>Hand to patient</b> shows only the Malay questions.</li></ul></details><details><summary>5. Review your data</summary><ul><li><b>Summary</b> lists records that need attention. Select a line, then a patient, to open the record.</li><li><b>Records</b> shows one patient at a time.</li><li><b>All data</b> shows tables for all patients, with search. Select a study ID to open that record.</li></ul></details><details><summary>6. Download or share</summary><ul><li>Select <b>Download</b>, then choose the patients and a quick pick, or build your own combination. Save combinations you use often.</li><li>Excel files can include a <b>Dictionary</b> sheet that explains each column.</li><li><b>Remove identifiers</b> (in Settings) leaves names, IC, RN, birth dates, staff names and free text out of Excel and PDF files. Other details may still identify a person, so check each file before sharing it.</li></ul></details><details><summary>7. Protect and back up data</summary><ul><li>Records are saved automatically and encrypted on this device only. Use the app in one tab at a time.</li><li>Select <b>Save work</b> regularly. Clearing browser data erases the records on this device.</li><li><b>Saved work and exported files are not encrypted.</b> Store them securely. Saved work keeps all identifiers.</li><li><b>Save work</b> includes records, reference limits, flag style and download combinations.</li><li>Use <b>Open file</b> to restore saved work or load an earlier Excel export.</li><li>The app locks after 15 minutes without activity, and at least every 5 hours. Select <b>Lock</b> when you leave the device. The password is shared by all users.</li></ul></details></dialog>
 <script>
 // ---- image clean-up: grey, local threshold, remove table lines
 function skewAngle(src){
@@ -312,7 +307,7 @@ const refSheet=()=>marking()?[['Reference values',[['Study type','Nerve','Muscle
 const abnSheet=list=>marking()&&FMT.out.xlsx.list?[['Abnormal',[['Study ID',...ABN],...list.flatMap(p=>abnList(p).map(a=>[p.sid,...a.map((v,i)=>i===5?num(v):v)]))]]]:[];
 const num=s=>/^-?\d+(\.\d+)?$/.test(s)?+s:s;
 const everything=()=>({list:patients,ncs:true,q:true,e:true,merge:true});
-const MEANS={'Study_ID':'Study code given to the patient by the app','Onset latency (ms)':'Onset latency in milliseconds','Latency (ms; sensory: peak)':'Latency in milliseconds (peak latency for sensory studies)','Amplitude (sensory µV, motor mV)':'Response amplitude: µV for sensory, mV for motor','Latency difference (ms)':'Difference between latencies, in milliseconds','Distance (mm)':'Distance used for velocity, in millimetres','CV (m/s)':'Conduction velocity in metres per second','Study ID':'Study code given to the patient by the app','Checked':'Record ticked as checked against the originals (Yes / NO)','Record checked':'Record ticked as checked against the originals (Yes / NO)',
+const MEANS={'Changed at':'Date and time of the change','Changed by':'Initials set on the device when the change was made','Item':'Value that was changed','Original value':'Value before the change','New value':'Value after the change','Study_ID':'Study code given to the patient by the app','Onset latency (ms)':'Onset latency in milliseconds','Latency (ms; sensory: peak)':'Latency in milliseconds (peak latency for sensory studies)','Amplitude (sensory µV, motor mV)':'Response amplitude: µV for sensory, mV for motor','Latency difference (ms)':'Difference between latencies, in milliseconds','Distance (mm)':'Distance used for velocity, in millimetres','CV (m/s)':'Conduction velocity in metres per second','Study ID':'Study code given to the patient by the app','Checked':'Record ticked as checked against the originals (Yes / NO)','Record checked':'Record ticked as checked against the originals (Yes / NO)',
   'Type':'Sensory or Motor study','Study type':'Sensory, Motor or F-wave','Nerve':'Nerve tested','Side':'R = right, L = left','Muscle':'Recording muscle (motor studies)','Site':'Stimulation or recording site','Amplitude unit':'µV for sensory, mV for motor',
   'To check':'Reading or plausibility warnings','Item to check':'Reading, plausibility or duplicate warning','Abnormal':'Measurements outside the entered limits','M-latency (ms)':'M-wave latency in milliseconds','F-latency (ms)':'F-wave latency in milliseconds',
   'Measure':'Name of the measurement','Value':'Measured value','Unit':'Unit of the value','Result':'High, low or differs from the limit','Normal limit':'Limit entered in the app','Rule':'How the limit is applied','Value or from':'Limit, or lower end of a range','To':'Upper end of a range','Date':'Date of the reading',
@@ -345,7 +340,9 @@ function sheets(o=everything()){
   const keepL=L[0].map((h,i)=>i<6||i>11||!(o.noK||[]).includes(K[i-6]));
   const keepP=Pt[0].map(h=>!PF.some(([k,n])=>n===h&&k!=='sid'&&(o.noFields||[]).includes(k)));
   const cut=(rows,keep)=>rows.map(r=>r.filter((v,i)=>keep[i])),rowsOn=o.sens!==false||o.motor!==false;
-  const book=[['Patients',cut(Pt,keepP)],...(o.ncs?[...(rowsOn?[['Long',cut(L,keepL)],['Wide',Wd]]:[]),...(o.fwave!==false?[['F-waves',F]]:[]),['To check',C],...abnSheet(list),...refSheet()]:[]),...mnsiSheets(list,anon,part)].filter(([n])=>!(o.noSheet||[]).includes(n));
+  const H=[['Study ID','Changed at','Changed by','Item','Original value','New value']];
+  for(const p of list)for(const e of p.hist||[])if(!(anon&&e.k&&(DROP.has(e.k)||e.k==='examiner')))H.push([p.sid,new Date(e.t).toLocaleString(),anon?'':e.who,e.item,e.from,e.to]);
+  const book=[['Patients',cut(Pt,keepP)],...(o.ncs?[...(rowsOn?[['Long',cut(L,keepL)],['Wide',Wd]]:[]),...(o.fwave!==false?[['F-waves',F]]:[]),['To check',C],...abnSheet(list),...refSheet()]:[]),...mnsiSheets(list,anon,part)].concat(H.length>1?[['History',H]]:[]).filter(([n])=>!(o.noSheet||[]).includes(n));
   return (o.noSheet||[]).includes('Dictionary')?book:[...book,dictionary(book,codes)];
 }
 const esc=s=>String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -396,6 +393,7 @@ function navSync(){
   if(view==='ref'||view==='fmt')abnormalBar();
   const side=$('#main nav');if(!side)return;
   side.classList.toggle('show',listOpen);
+  const cur=patients[current];$('#main .rec .ra')?.append(el('button',{type:'button',className:'btn g',textContent:'Change history',onclick:()=>{flush();showHistory(cur);}}));
   side.prepend(el('button',{type:'button',className:'btn g lt',textContent:(listOpen?'Hide':'Show')+' patient list ('+patients.length+')',onclick:()=>{listOpen=!listOpen;render();}}));
   const step=(t,d)=>el('button',{type:'button',className:'btn g',textContent:t,disabled:!patients[current+d],onclick:()=>go(current+d)});
   $('#main .rec').before(el('div',{className:'steps-nav'},step('‹ Previous',-1),el('span',{},'Patient '+(current+1)+' of '+patients.length),step('Next ›',1)));
@@ -486,7 +484,7 @@ function buildPrint(){
 }
 const okExport=(list=patients)=>{if(!list.length){alert('Add a file first.');return false;}const n=list.filter(p=>!p.verified).length;return !n||confirm(n+' record(s) not yet checked. Export anyway?');};
 const today=()=>new Date().toLocaleDateString('en-CA');
-$('#bs').onclick=()=>{localStorage.setItem('ncs-backup',String(Date.now()));download(new Blob([JSON.stringify({patients,fields:FIELDS,cut:CUT})],{type:'application/json'}),'NCS_saved_work_'+today()+'.json');unsaved=false;};
+$('#bs').onclick=()=>{localStorage.setItem('ncs-backup',String(Date.now()));download(new Blob([JSON.stringify({patients,fields:FIELDS,cut:CUT,settings:allSettings()})],{type:'application/json'}),'NCS_saved_work_'+today()+'.json');unsaved=false;};
 $('#op').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openExisting(f);};
 $('#bv').onclick=()=>exportDialog();
 $('#nw').onclick=()=>{view='records';newPatient();current=patients.length-1;tab='details';dirty();render();};
@@ -776,11 +774,19 @@ function fromSheets(S){
       f.signs=SIGNS.filter(g=>(x[n+' signs']||'').split(', ').includes(g));f.n=x[n+' monofilament correct /10']||'';f.spec=x[n+' other']||'';}}
   return Object.values(by);
 }
+const PREFS=['ncs-check','ncs-mark','ncs-anon','ncs-export','ncs-who'];
+const allSettings=()=>({refs,fmt:FMT,combos:readPref('ncs-combos',{}),prefs:Object.fromEntries(PREFS.map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!==null))});
+function restoreSettings(d){const t=d.settings;if(!t||!confirm('This file also holds settings: reference limits, flag style and download combinations. Replace the settings on this device with them?'))return;
+  if(Array.isArray(t.refs)){refs=t.refs;saveRefs();}if(t.fmt){FMT=t.fmt;saveFmt();}
+  localStorage.setItem('ncs-combos',JSON.stringify({...readPref('ncs-combos',{}),...t.combos}));
+  if(d.cut){Object.assign(CUT,d.cut);localStorage.setItem('ncs-mnsi',JSON.stringify(CUT));}
+  for(const k of PREFS)if(t.prefs?.[k]!==undefined)localStorage.setItem(k,t.prefs[k]);
+  $('#chk').checked=readPref('ncs-check',true);$('#mk').checked=readPref('ncs-mark',true);$('#who').value=localStorage.getItem('ncs-who')||'';}
 async function openExisting(file){
   try{let d;
     if(/\.xlsx$/i.test(file.name))d=fromSheets(await readXlsx(file));
     else{d=JSON.parse(await file.text());
-      if(d.patients){for(const f of d.fields||[])if(!FIELDS.some(o=>o.k===f.k)){FIELDS.push(f);useField(f);}saveFields();d=d.patients;}if(!Array.isArray(d))throw new Error('not saved work');d=d.map(p=>Object.assign(blank(),p));recoverFields(d);}
+      if(d.patients){for(const f of d.fields||[])if(!FIELDS.some(o=>o.k===f.k)){FIELDS.push(f);useField(f);}saveFields();restoreSettings(d);d=d.patients;}if(!Array.isArray(d))throw new Error('not saved work');d=d.map(p=>Object.assign(blank(),p));recoverFields(d);}
     if(!patients.length){patients=d;current=0;render();say('Opened '+file.name+' ('+d.length+' records).');}
     else reviewIncoming(d,'Records in '+file.name);
   }catch(x){console.error(x);alert('Could not open '+file.name+'. Use an Excel file or saved work file made by this app.');}
@@ -982,7 +988,7 @@ function readings(p,f){const a=(p.series||={})[f.k]||=[];if(!a.length&&p[f.k])a.
   return el('div',{className:'w'},el('b',{},fieldLabel(f)),...a.map((x,i)=>el('div',{className:'frow'},el('span',{},(x.d||'No date')+': '+x.v+' '+f.unit+'  '+outside(f,x.v)),el('button',{className:'link',textContent:'Remove',onclick:()=>{if(confirm('Remove this reading?')){a.splice(i,1);upd();}}}))),
     el('div',{className:'dbtn'},d,v),el('button',{className:'btn g',textContent:'Add reading',onclick:()=>{if(!v.value.trim())return;a.push({d:d.value,v:v.value.trim()});a.sort((x,y)=>x.d.localeCompare(y.d));upd();}}),el('small',{},f.help||''));}
 // ---- password lock, encrypted autosave
-const HOURS5=5*60*60*1000,CFG='ncs-lock';
+const HOURS5=5*60*60*1000,CFG='ncs-lock',FIXED='1234567890',IDLE=15*60*1000;
 let KEY=null,unlockedAt=0,ready=false,saveTimer=null,pending=false,saving=0,chain=Promise.resolve();
 const idb=new Promise((ok,no)=>{const q=indexedDB.open('ncs',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});
 async function store(op,key,val){const db=await idb;return new Promise((ok,no)=>{const t=db.transaction('s',op==='get'?'readonly':'readwrite'),s=t.objectStore('s');
@@ -992,44 +998,67 @@ async function derive(pw,salt){const base=await crypto.subtle.importKey('raw',en
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
 async function seal(text,key){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv,data:await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(text))};}
 const open_=async(box,key)=>dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:box.iv},key,box.data));
+const SEEN=new WeakMap();
+function snap(p){const m=new Map(),n={},add=(item,v,k)=>{n[item]=(n[item]||0)+1;m.set(n[item]>1?item+' ('+n[item]+')':item,[String(v??''),k]);};
+  for(const[k,t]of PF)if(k!=='sid'&&k!=='raw')add(t,p[k],k);
+  for(const r of p.rows){const base=[r.type,r.nerve,r.side,r.muscle,r.site].filter(Boolean).join(' ');for(const k of K)add(base+': '+PN[k],r[k]);}
+  for(const f of p.fw){add('F-wave '+f.nerve+' '+f.side+': M-latency',f.m);add('F-wave '+f.nerve+' '+f.side+': F-latency',f.f);}
+  add('Checked against originals',p.verified?'Yes':'No');
+  const x=p.mnsi;if(x){(x.q||[]).forEach((v,i)=>add('MNSI question '+(i+1),v));for(const side of['R','L'])for(const k in x[side]||{})add('MNSI '+side+' '+k,[].concat(x[side][k]).join(', '));add('MNSI examiner',x.examiner,'examiner');}
+  return m;}
+function track(){const who=localStorage.getItem('ncs-who')||'',now=Date.now();
+  for(const p of patients){const next=snap(p),was=SEEN.get(p);SEEN.set(p,next);if(!was)continue;
+    for(const item of new Set([...was.keys(),...next.keys()])){const a=was.get(item)?.[0]??'',b=next.get(item)?.[0]??'';if(a===b)continue;
+      const h=p.hist||(p.hist=[]),last=h.findLast(e=>e.item===item);
+      if(last&&last.who===who&&now-last.t<120000){last.to=b;last.t=now;if(last.from===b)h.splice(h.indexOf(last),1);}
+      else h.push({t:now,who,item,k:(next.get(item)||was.get(item))[1],from:a,to:b});}}}
+function showHistory(p){const D=el('dialog',{className:'hist'}),h=[...(p.hist||[])].reverse();
+  D.append(el('div',{className:'dh'},el('h2',{},'Change history: '+p.sid),el('button',{type:'button',className:'btn g',textContent:'Close',onclick:()=>D.close()})),
+    ...(h.length?h.map(e=>el('p',{},el('b',{},e.item),el('br'),(e.from||'(blank)')+' → '+(e.to||'(blank)'),el('br'),el('small',{},new Date(e.t).toLocaleString()+(e.who?' by '+e.who:'')))):[el('p',{},'No changes recorded for this patient.')]));
+  D.onclose=()=>D.remove();document.body.append(D);D.showModal();}
 function dirty(){unsaved=true;if(!ready)return;pending=true;if(!saveTimer)saveTimer=setTimeout(flush,400);}
-function flush(){clearTimeout(saveTimer);saveTimer=null;if(!ready||!pending)return chain;pending=false;saving++;
+function flush(){clearTimeout(saveTimer);saveTimer=null;if(!ready||!pending)return chain;pending=false;saving++;track();
   chain=chain.then(async()=>{await store('put','work',await seal(JSON.stringify(patients),KEY));$('#saved').textContent='Autosaved on this device at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});})
     .catch(x=>{console.error(x);pending=true;$('#saved').textContent='Autosave failed. Press Save work now.';}).finally(()=>saving--);
   return chain;}
 async function lock(){await flush();if(pending){alert('Autosave failed. Press Save work before locking.');return;}ready=false;await store('delete','session');location.reload();}
-function checkTime(){if(ready&&!busy&&Date.now()-unlockedAt>HOURS5)lock();}
+const idleFor=()=>Date.now()-(+localStorage.getItem('ncs-active')||0);
+function checkTime(){if(!ready)return;if(busy){localStorage.setItem('ncs-active',Date.now());return;}if(idleFor()>IDLE||Date.now()-unlockedAt>HOURS5)lock();}
+for(const ev of['pointerdown','keydown','input','wheel','touchmove'])addEventListener(ev,()=>{if(!ready)return;checkTime();if(idleFor()<=IDLE)localStorage.setItem('ncs-active',Date.now());},{capture:true,passive:true});
+setInterval(checkTime,15000);document.addEventListener('visibilitychange',checkTime);
 async function enter(key,at){
   KEY=key;unlockedAt=at;const box=await store('get','work');
   if(box){patients=JSON.parse(await open_(box,key));}
+  track();
   ready=true;document.body.classList.remove('locked');$('#lock').replaceChildren();render();
   if(patients.length)say('Restored your autosaved work ('+patients.length+' records).');
   navigator.storage?.persist?.();
 }
 function lockScreen(){
-  const cfg=JSON.parse(localStorage.getItem(CFG)||'null'),setup=!cfg;
-  const pw=el('input',{type:'password',placeholder:'Password',autocomplete:setup?'new-password':'current-password',required:true});
-  const pw2=el('input',{type:'password',placeholder:'Type it again',autocomplete:'new-password',required:true});
-  const msg=el('p',{className:'err'}),go=el('button',{className:'btn',textContent:setup?'Set password':'Unlock'});
+  const cfg=JSON.parse(localStorage.getItem(CFG)||'null'),old=!!cfg&&!cfg.fixed;
+  const pw=el('input',{type:'password',placeholder:old?'Your old password':'Password',autocomplete:'current-password',required:true});
+  const msg=el('p',{className:'err'}),go=el('button',{className:'btn',textContent:'Unlock'});
   const form=el('form',{className:'card'},el('img',{src:'icon-192.png',alt:''}),el('h2',{},'NCS Extractor'),
-    el('p',{},setup?'Create a password for this device (8 characters or more). It cannot be recovered.':'Enter your password to continue.'),pw,...(setup?[pw2]:[]),msg,go);
-  if(!setup)form.append(el('button',{type:'button',className:'link',textContent:'Forgot password?',onclick:erase}));
-  form.onsubmit=async e=>{e.preventDefault();msg.textContent='';
-    if(setup&&pw.value.length<8){msg.textContent='Use at least 8 characters.';return;}
-    if(setup&&pw.value!==pw2.value){msg.textContent='The two passwords do not match.';return;}
-    go.disabled=true;
-    try{const salt=setup?crypto.getRandomValues(new Uint8Array(16)):Uint8Array.from(cfg.salt),key=await derive(pw.value,salt);
-      if(setup){const c=await seal('ok',key);await store('delete','work');localStorage.setItem(CFG,JSON.stringify({salt:[...salt],iv:[...c.iv],data:[...new Uint8Array(c.data)]}));}
-      else{try{await open_({iv:Uint8Array.from(cfg.iv),data:Uint8Array.from(cfg.data)},key);}catch{await new Promise(r=>setTimeout(r,1500));msg.textContent='Wrong password.';go.disabled=false;return;}}
-      const at=Date.now();await store('put','session',{key,at});await enter(key,at);
+    el('p',{},old?'Enter your old password one last time. Your records will then move to the shared password.':'Enter the password to continue.'),pw,msg,go);
+  if(old)form.append(el('button',{type:'button',className:'link',textContent:'Forgot old password?',onclick:erase}));
+  const no=async()=>{await new Promise(r=>setTimeout(r,1500));msg.textContent='Wrong password.';go.disabled=false;};
+  form.onsubmit=async e=>{e.preventDefault();msg.textContent='';go.disabled=true;
+    try{if(!old&&pw.value!==FIXED)return no();
+      const salt=cfg?Uint8Array.from(cfg.salt):crypto.getRandomValues(new Uint8Array(16)),key=await derive(FIXED,salt);
+      if(old){const was=await derive(pw.value,salt);
+        try{await open_({iv:Uint8Array.from(cfg.iv),data:Uint8Array.from(cfg.data)},was);}catch{return no();}
+        const box=await store('get','work');
+        if(box){let text;try{text=await open_(box,was);}catch{text=await open_(box,key);}await store('put','work',await seal(text,key));}}
+      const c=await seal('ok',key);localStorage.setItem(CFG,JSON.stringify({fixed:true,salt:[...salt],iv:[...c.iv],data:[...new Uint8Array(c.data)]}));
+      const at=Date.now();localStorage.setItem('ncs-active',at);await store('put','session',{key,at});await enter(key,at);
     }catch(x){console.error(x);msg.textContent='Could not open the saved data on this device.';go.disabled=false;}};
   $('#lock').replaceChildren(form);pw.focus();
 }
-async function erase(){if(!confirm('Erase the password and ALL autosaved records on this device? Files you already downloaded are not affected.'))return;
+async function erase(){if(!confirm('Erase ALL autosaved records on this device? Files you already downloaded are not affected.'))return;
   ready=false;await store('delete','work');await store('delete','session');localStorage.removeItem(CFG);localStorage.removeItem('ncs-backup');unsaved=false;pending=false;location.reload();}
 async function boot(){
   try{const s=await store('get','session');
-    if(s&&localStorage.getItem(CFG)&&Date.now()-s.at<HOURS5){await enter(s.key,s.at);return;}
+    if(s&&JSON.parse(localStorage.getItem(CFG)||'null')?.fixed&&Date.now()-s.at<HOURS5&&idleFor()<IDLE){await enter(s.key,s.at);return;}
     await store('delete','session');lockScreen();
   }catch(x){console.error(x);$('#lock').textContent='This browser cannot store data securely. Open the app in Chrome, not in private mode.';}
 }
@@ -1062,6 +1091,7 @@ $('#chk').checked=readPref('ncs-check',true);$('#chk').onchange=()=>localStorage
 FIELDS.forEach(useField);$('#fl').onclick=()=>{$('#set').close();fieldsDialog();};
 $('#so').onclick=()=>$('#set').showModal();
 $('#rf').onclick=()=>{$('#set').close();if(['records','all','sum'].includes(view))mainView=view;view='ref';render();};$('#mk').checked=readPref('ncs-mark',true);$('#mk').onchange=()=>localStorage.setItem('ncs-mark',$('#mk').checked);
+$('#who').value=localStorage.getItem('ncs-who')||'';$('#who').oninput=()=>localStorage.setItem('ncs-who',$('#who').value.trim());
 $('#lk').onclick=()=>{if(busy)return;lock();};$('#wipe').onclick=erase;
 setInterval(checkTime,30000);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else checkTime();});
 boot();
