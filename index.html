@@ -1,0 +1,1068 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NCS Extractor</title><meta name="theme-color" content="#0f4c5c"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<script src="vendor/tesseract.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<style>
+:root{--p:#0f4c5c;--a:#0e7c86;--bg:#f3f6f7;--line:#d9e1e4;--warn:#fff4d6;--ink:#17252a;--mut:#5d6f75}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--p);color:#fff;padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}header h1{font-size:19px;margin:0}header small{opacity:.85;display:block}header .sp{flex:1}
+.btn{font:inherit;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--a);background:var(--a);color:#fff;cursor:pointer;display:inline-flex;align-items:center;min-height:40px}
+.btn.g{background:#fff;color:var(--p);border-color:var(--line)}.btn:focus-visible,.tab:focus-visible,.pt:focus-visible{outline:3px solid #f2a93b}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}
+#st{padding:8px 18px;color:var(--mut);min-height:36px}#st.busy{background:var(--warn);color:var(--ink);font-weight:600}
+main{display:grid;grid-template-columns:250px 1fr;gap:14px;padding:0 18px 30px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.pt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px;cursor:pointer}.pt.on{border-color:var(--a);box-shadow:0 0 0 2px var(--a)}
+.tag{font-size:12px;border-radius:20px;padding:1px 8px;background:var(--warn)}.tag.ok{background:#d8f0df}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px}.view{overflow:auto;max-height:75vh;border:1px solid var(--line);border-radius:8px;background:#e9eef0}.view img{display:block}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:10px;flex-wrap:wrap}.tab{font:inherit;border:0;background:none;padding:8px 12px;cursor:pointer;color:var(--mut)}.tab.on{color:var(--p);font-weight:700;box-shadow:0 2px 0 var(--a)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.f label{font-size:12px;color:var(--mut);display:block}.f .w{grid-column:1/-1}
+input:not([type=checkbox]),textarea,select{font:inherit;width:100%;border:1px solid var(--line);border-radius:6px;padding:7px;color:var(--ink);background:#fff}select{width:auto}
+.sc{overflow:auto;max-height:70vh}table{border-collapse:collapse;width:100%}th{position:sticky;top:0;background:#eaf1f3;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:3px;text-align:left;font-size:13px}
+td input{border-color:transparent!important;padding:4px!important;min-width:46px;background:transparent!important}td.site input{min-width:110px}td.nerve input{min-width:125px}tr.bad td{background:var(--warn)}tr.note td{font-size:12px;color:#8a5a00;background:var(--warn)}tr.grp td{font-weight:700;background:#f6f9fa}
+.alert{background:var(--warn);border-radius:8px;padding:8px 12px;margin-bottom:10px}
+.drop{grid-column:1/-1;border:2px dashed #9bb7bf;text-align:center;padding:40px 20px}.drop.over{background:#e0f2f3}
+.steps{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:18px 0;color:var(--mut)}.steps b{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--p);color:#fff;margin-right:6px}
+#inc.wide{max-width:760px}.chkbox fieldset{border:1px solid var(--line);border-radius:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0;min-width:0;align-items:end}.chkbox label{font-size:12px;color:var(--mut)}.chkbox .err{grid-column:1/-1;margin:0;font-size:12px}.pic{max-height:35vh;overflow:auto;border:1px solid var(--line)}.pic img{width:100%;display:block}.pic img.big{width:250%}.chkbox summary{cursor:pointer;font-weight:700;padding:8px 0}.ticked{display:flex;gap:8px;align-items:center;margin:8px 0 14px;font-weight:600}
+.frow{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.frow span{flex:1}.quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}#flds input:not([type=checkbox]),#flds select{width:100%}
+.f label[hidden]{display:none}
+dialog{border:0;border-radius:12px;max-width:560px;width:92%;padding:20px}#print{display:none}.all{grid-column:1/-1}
+@media(max-width:900px){main,.two{grid-template-columns:minmax(0,1fr)}.view{max-height:45vh}main{padding:0 10px 20px}}
+
+/* layout: one centred column, equal-width controls */
+header,.top,#st,main{padding-left:max(16px,calc((100% - 1240px)/2));padding-right:max(16px,calc((100% - 1240px)/2))}
+header{flex-wrap:wrap;gap:8px 10px;padding-top:10px;padding-bottom:10px}header img{width:40px;height:40px;border-radius:10px;border:1px solid #ffffff40}header .ttl{flex:1;min-width:0}header h1{white-space:nowrap}header .note{width:100%;font-size:12px;text-align:center}header .hb{display:flex;gap:6px}header .hb .btn{width:42px;min-height:42px;padding:0;background:#ffffff14;border-color:#ffffff40;color:#fff}header .hb span{display:none}
+#st:empty{display:none}#set h2{margin:0 0 4px}#set section{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}#set h3{margin:0;font-size:14px;color:var(--p)}#set label{display:flex;align-items:center;gap:10px;min-height:34px}#set input{width:18px;height:18px;accent-color:var(--a);margin:0}#set form{display:grid;margin-top:12px}
+.btn{justify-content:center;align-items:center;gap:8px;text-align:center;line-height:1.2;min-height:46px}.btn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:14px;padding-bottom:14px}.top>span{display:none}.top>label:not(.btn){order:2;grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:8px;font-size:14px;color:var(--mut)}.top input[type=checkbox]{width:18px;height:18px;accent-color:var(--a);margin:0}
+#st{text-align:center;padding-top:10px;padding-bottom:10px}
+main{padding-bottom:32px}
+.steps{display:grid;grid-template-columns:minmax(0,1fr);justify-content:center;gap:12px;width:max-content;max-width:100%;margin:22px auto;text-align:left}.steps span{display:flex;align-items:center;gap:8px}.steps b{display:grid;place-items:center;margin:0}
+.drop .btn{min-width:200px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.actions .wide{grid-column:1/-1}
+.rec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px;align-items:center}.rec h2,.rec label{grid-column:1/-1;margin:0}.rec h2{font-size:18px}.rec select{width:100%;min-height:46px}
+.pager{display:grid;grid-template-columns:46px 1fr 46px 46px 46px;gap:8px;align-items:center;text-align:center;margin-bottom:8px}.pager .btn{padding:0}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0}.tab{min-height:44px;text-align:center}
+.adds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.dbtn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:901px){header{flex-wrap:nowrap}header .note{width:auto;order:0;margin-right:8px}header .hb{order:1}header .hb .btn{width:auto;padding:0 14px}header .hb span{display:inline}
+.top{grid-template-columns:repeat(6,minmax(0,1fr))}.actions{grid-template-columns:repeat(5,minmax(0,1fr))}.actions .wide{grid-column:auto}.drop{padding:56px 20px}.steps{grid-template-columns:repeat(3,auto);gap:32px;width:auto;justify-content:center}}
+
+#lock:empty{display:none}#lock{min-height:100vh;display:grid;place-items:center;padding:20px}body.locked>header,body.locked>.top,body.locked>#st,body.locked>#saved,body.locked>main{display:none}
+#lock form{width:min(360px,100%);display:grid;gap:12px;text-align:center;padding:26px}#lock img{width:64px;height:64px;border-radius:14px;justify-self:center}#lock h2,#lock p{margin:0}#lock input{min-height:46px;text-align:center}
+.err{color:#a3261b;font-weight:600}.err:empty{display:none}.link{font:inherit;border:0;background:none;color:var(--a);text-decoration:underline;cursor:pointer;padding:8px}
+#saved{text-align:center;font-size:12px;color:var(--mut);padding:0 16px 8px}
+#crop{width:min(700px,96%);text-align:center;padding:14px}#crop h3,#crop p{margin:0 0 8px}#crop canvas{max-width:100%;max-height:55vh;touch-action:none;display:block;margin:0 auto 12px}
+@media(max-width:700px){header .ttl small{display:none}
+table.cards,table.cards tbody{display:block}table.cards tr:first-child{display:none}table.cards tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:#fff}
+table.cards tr.bad{background:var(--warn);margin-bottom:0;border-radius:10px 10px 0 0}table.cards tr.note,table.cards tr.grp{display:block}table.cards tr.note{border-radius:0 0 10px 10px;border-top:0}table.cards tr.note[hidden]{display:none}table.cards tr.grp{background:#eaf1f3}
+table.cards td{display:block;border:0;padding:0;min-width:0;background:none!important}table.cards td[data-l]:before{content:attr(data-l);display:block;font-size:11px;color:var(--mut)}table.cards td:last-child:not([colspan]){align-self:end;text-align:right}
+table.cards td input{width:100%;min-width:0!important;min-height:40px;border:1px solid var(--line)!important;background:#fff!important}table.cards td.nerve{grid-column:span 2}}
+
+td .fl{display:block;font-size:11px;font-weight:700;white-space:nowrap;padding:0 4px}td.flag.colour,table.cards td.flag.colour{background:var(--fb)!important}td.flag.colour .fl{color:var(--ff)}
+td.flag.bw{box-shadow:inset 0 0 0 2px #000}td.flag input{font-weight:700}table.cards td.flag{border-radius:8px;padding:4px}
+.abn{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px}.abn summary{cursor:pointer;font-weight:700;color:#8a3d0c}.abn div{padding:3px 0}.opts select{font:inherit;padding:4px;max-width:100%}.tag.ab{background:#fbe9dc;color:#8a3d0c;margin-left:6px}
+td select{min-width:120px;width:100%}
+@media(min-width:901px){.actions.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+h4{margin:14px 0 8px;font-size:14px;color:var(--p)}table.res th{text-align:center;vertical-align:bottom;line-height:1.25}table.res th:first-child{text-align:left}
+.two{grid-template-columns:minmax(0,1fr)}.two .view{max-height:50vh}.two .sc{max-height:none}td.nerve input{min-width:155px}table.res td{text-align:center}table.res td input{text-align:center}table.res td .fl{text-align:center}
+.quad,.trio{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.quad section,.trio section{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.quad h3,.trio h3{margin:0;font-size:14px;text-align:center;min-height:2.6em;display:grid;place-items:center}.quad label,.trio label{font-size:12px;color:var(--mut);display:grid;gap:4px}.quad select,.trio select,.trio input{width:100%;min-height:42px}
+.quad label.chk{display:flex;gap:8px;align-items:center;font-size:13px}.smps{display:grid;gap:6px;margin-top:auto}.smp{display:block;text-align:center;font-weight:700;border-radius:6px;padding:5px;font-size:13px}.smp.bw{border:2px solid #000}
+.actions.two-b,.all>.actions.two-b{grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px;margin:0 auto 6px}
+@media(min-width:700px){.quad{grid-template-columns:repeat(2,minmax(0,1fr))}.trio{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1100px){.quad{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.top .btn{padding:8px 6px;font-size:14px;white-space:nowrap;gap:6px}.tab{white-space:nowrap;padding:8px 2px;font-size:14px}table.cards td select{min-width:0;width:100%;min-height:40px}table.cards td:last-child:not([colspan]){grid-column:1/-1;text-align:center}.tabs{grid-auto-columns:auto;justify-content:space-between}table.cards td[data-l="Measure"],table.cards td[data-l="Rule"]{grid-column:1/-1}}
+@media print{@page{size:A4 landscape;margin:10mm}body{background:#fff}header,.bar,.top,#st,#saved,#lock,main,dialog{display:none}#print{display:block;font-size:11px}#print section{break-after:page}#print section:last-child{break-after:auto}#print td.flag{font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}#print td.flag.bw{border:2px solid #000}#print table{table-layout:auto}#print h3{font-size:12px;margin:10px 0 4px}#print td,#print th{border:1px solid #999;font-size:10px;padding:2px 4px;position:static}}
+.feet{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.feet section{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;align-content:start}.feet h3{margin:0}.feet select{width:100%}.feet .chk{display:flex;gap:8px}
+.frow select{min-width:120px}.pq{border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:12px}.pq p{grid-column:1/-1}#pm{width:100%;max-width:640px;max-height:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{font:inherit;font-weight:600;flex:1 1 0;min-width:64px;min-height:48px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;touch-action:manipulation;line-height:1.2}
+.seg button[aria-pressed=true]{background:var(--a);border-color:var(--a);color:#fff}.seg button:focus-visible,.dots button:focus-visible{outline:3px solid #f2a93b}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:8px 14px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.item{display:grid;gap:5px;font-size:13px;color:var(--mut)}.item .seg button{flex:1 1 auto}.nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.nums button{min-width:0;padding:4px}
+.step p.qt{font-size:21px;line-height:1.4;min-height:6em;margin:16px 0}.step .seg button{min-height:88px;font-size:22px}.step progress{width:100%;accent-color:var(--a)}
+.dots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0}.dots button{font:inherit;min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff}.dots button.done{background:#d8f0df}.dots button.on{border:3px solid var(--a)}
+#exp{width:min(560px,96%);max-height:92vh}#exp h3{margin:14px 0 6px;font-size:14px;color:var(--p)}#exp label{display:flex;gap:10px;align-items:center;min-height:40px}#exp input{width:20px;height:20px;accent-color:var(--a);margin:0;flex:none}
+#exp .who{max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:2px 10px}#exp .btn:disabled{opacity:.45}
+.rec .exp{grid-column:1/-1}
+#exp .sub{margin-left:28px}#exp .seg button{flex:1 1 140px}#exp summary::after{content:'▾';margin-left:8px}#exp details[open] summary::after{content:'▴'}#exp summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600}#exp details label{margin-left:16px}#exp .dbtn{margin-top:10px}#exp>.btn{width:100%;margin-top:10px}
+@media(max-width:700px){.qrow{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- unified style layer ---- */
+:root{--r:8px;--rl:12px}
+body .btn{min-height:44px;border-radius:var(--r);font-size:14px}.btn:hover:not(:disabled){filter:brightness(.96)}.btn.danger{color:#a3261b;border-color:#e6c3c0}
+.card,dialog{border-radius:var(--rl)}dialog{border:1px solid var(--line);box-shadow:0 18px 50px #0b2b3440}dialog::backdrop{background:#0b2b3480}
+h2{font-size:18px;letter-spacing:-.01em}
+body .top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tg h2{font-size:12px;font-weight:600;color:var(--mut);margin:0 0 6px}.tg>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tg .btn{width:100%}
+main{padding-top:14px}#saved:not(:empty){padding-top:8px;padding-bottom:0}
+.rec h2{padding-bottom:4px}.rec .ra{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rec label{display:flex;gap:8px;align-items:center}
+.tabs .tab.on{box-shadow:inset 0 -3px var(--a)}.tab{font-weight:600}
+th{color:var(--p);vertical-align:bottom}.all th{white-space:nowrap}td,th{padding:6px 5px}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:12px}.dh h2{margin:0}
+#set{width:min(560px,94%);max-width:560px;max-height:92vh;padding:20px}#set section{display:block;padding:14px 0 0;border:0}#set h3{margin:0 0 4px}
+#set .row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}#set .row b{display:block;font-size:14px}#set small{display:block;color:var(--mut);font-size:12px}#set .row .btn{width:112px;flex:none}
+#set input[role=switch]{appearance:none;width:44px;height:26px;flex:none;border-radius:20px;background:#b7c6cb;position:relative;cursor:pointer;margin:0 34px}
+#set input[role=switch]::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff}#set input[role=switch]:checked{background:var(--a)}#set input[role=switch]:checked::after{left:21px}
+#exp{width:min(640px,96%);max-width:640px;padding:20px 20px 0}#exp .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#exp .cols section{border:1px solid var(--line);border-radius:var(--r);padding:4px 12px}
+#exp .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#exp .seg button{min-width:0;font-size:13px}#exp .seg button:nth-child(7):last-child{grid-column:span 2}
+#exp .foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);margin:14px -20px 0;padding:10px 20px 14px}#exp .sum{font-size:12px;color:var(--mut);margin-bottom:8px}#exp .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:700px){body .top{grid-template-columns:minmax(0,1fr);gap:10px}.top .btn{flex-direction:column;gap:3px;font-size:12px!important;min-height:58px}
+#exp .cols{grid-template-columns:minmax(0,1fr)}#exp .seg,#exp .four{grid-template-columns:repeat(2,minmax(0,1fr))}#set input[role=switch]{margin:0}#set .row .btn{width:96px}.rec .ra{grid-template-columns:repeat(2,minmax(0,1fr))}.rec .ra>:first-child{grid-column:1/-1}}
+
+/* ---- navigation ---- */
+#nav{position:sticky;top:0;z-index:20;display:flex;justify-content:center;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:0 8px}
+#nav button{font:inherit;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;width:160px;height:48px;border:0;background:none;color:var(--mut);cursor:pointer}
+#nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nav [aria-current=page]{color:var(--p);box-shadow:inset 0 -3px var(--a)}#nav button:disabled{opacity:.4}#nav button:focus-visible{outline:3px solid #f2a93b;outline-offset:-3px}
+body.locked>#nav{display:none}body:not([data-view=records]) .top{display:none}
+.steps-nav{display:grid;grid-template-columns:130px 1fr 130px;gap:10px;align-items:center;text-align:center;color:var(--mut);font-size:13px;margin-bottom:12px}
+.steps-nav .btn{white-space:nowrap;padding:8px}.lt{display:none}#main .tabs{position:sticky;top:49px;z-index:5;background:#fff}
+@media(min-width:901px){#main>nav{position:sticky;top:60px;align-self:start;max-height:calc(100vh - 72px);overflow:auto}}
+@media(max-width:900px){.lt{display:flex;width:100%}#main>nav:not(.show)>:not(.lt){display:none}#main>nav.show .lt{margin-bottom:10px}}
+@media(max-width:700px){#nav{position:fixed;top:auto;bottom:0;left:0;right:0;gap:0;border:0;border-top:1px solid var(--line);padding:0 0 env(safe-area-inset-bottom,0px)}
+#nav button{flex:1;width:auto;height:56px;flex-direction:column;gap:2px;font-size:12px}#nav [aria-current=page]{box-shadow:inset 0 3px var(--a)}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}#main .tabs{top:0}.steps-nav{grid-template-columns:96px 1fr 96px}}
+@media print{#nav{display:none}}
+
+/* ---- fits every screen ---- */
+.tabs{grid-auto-columns:minmax(max-content,1fr);overflow-x:auto;scrollbar-width:none}.tab{white-space:nowrap;padding-left:10px;padding-right:10px}
+#nav .nw{display:none}[hidden]{display:none!important}.find{margin:0 0 10px;min-height:44px}.all td .link{font-weight:700;padding:6px 2px;white-space:nowrap}
+#main table select{min-width:13em}@media(min-width:701px){#main table td:nth-child(5) select{min-width:19em}}
+@media(min-width:701px){.all table:not(.cards) td:first-child,.all th:first-child{position:sticky;left:0;background:#fff;z-index:2}.all th:first-child{background:#eaf1f3;z-index:3}}
+@media(max-width:700px){#nav .wd{display:none}#nav .nw{display:inline}#main table.cards select{min-width:0}#main table.cards td:has(select){grid-column:1/-1}
+header h1{font-size:17px}}
+@media(max-width:380px){.tab{font-size:13px;padding-left:7px;padding-right:7px}header,.top,main{padding-left:8px;padding-right:8px}.top .btn{font-size:11px!important}#nav button{font-size:11px}}
+@media(pointer:coarse){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important;min-height:44px}.tab,.link{min-height:44px}}
+.sub-head{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center}.sub-head h2{margin:0}.sub-head .tabs{grid-column:1/-1;background:#fff;border-radius:var(--r);margin:0}
+#main .sum{width:100%;max-width:760px;justify-self:center}.sum h2{margin:0 0 12px}.sum h3{margin:18px 0 4px;font-size:14px;color:var(--p)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats div{border:1px solid var(--line);border-radius:var(--r);padding:10px;text-align:center}.stats b{display:block;font-size:26px;color:var(--p)}.stats span{font-size:12px;color:var(--mut)}
+.sum summary,.sum .done{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;margin:0;border-bottom:1px solid var(--line);cursor:pointer}.sum .done{cursor:default;color:var(--mut)}.sum summary span::after{content:' ▾'}
+.sum details>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;padding:8px 0}
+</style></head><body class="locked"><div id="lock"></div>
+<header><img src="icon-192.png" alt=""><div class="ttl"><h1>NCS Extractor</h1><small>Nerve conduction study data capture for research</small></div><div class="hb"><button type="button" class="btn g" id="help" aria-label="How to use" title="How to use"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 116 0c0 2-3 2-3 5M12 18h.01"/></svg><span>How to use</span></button><button type="button" class="btn g" id="so" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Settings</span></button><button type="button" class="btn g" id="lk" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/></svg><span>Lock</span></button></div></header>
+<nav id="nav" aria-label="Main"><button type="button" data-v="sum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M3 20h18"/></svg><span>Summary</span></button><button type="button" data-v="records"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-4 3-6 6-6s6 2 6 6M16 8h5M16 12h5"/></svg><span>Records</span></button><button type="button" data-v="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M9 5v14"/></svg><span>All data</span></button></nav><div class="bar top"><div class="tg" role="group" aria-label="Add data"><h2>Add data</h2><div><label class="btn g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add files<input id="up" type="file" multiple accept="image/*,.pdf,.docx" hidden></label><label class="btn g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg>Take photo<input id="cam" type="file" accept="image/*" capture="environment" hidden></label><button class="btn g" id="nw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM12 11v6M9 14h6"/></svg>Add patient</button></div></div><div class="tg" role="group" aria-label="Save and export"><h2>Save and export</h2><div><label class="btn g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg>Open file<input id="op" type="file" accept=".xlsx,.json" hidden></label><button class="btn g" id="bs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7M8 20v-6h8v6"/></svg>Save work</button><button class="btn" id="bv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg>Download</button></div></div></div><div id="st" role="status"></div><div id="saved"></div><main id="main"></main><dialog id="crop"></dialog><div id="print"></div><dialog id="inc"></dialog>
+<dialog id="set"><div class="dh"><h2>Settings</h2><form method="dialog"><button class="btn g">Close</button></form></div><section><h3>Data entry</h3><label class="row"><span><b>Check before adding</b><small>Review values read from a file first</small></span><input type="checkbox" role="switch" id="chk"></label><div class="row"><span><b>Patient information</b><small>Choose which details you record</small></span><button type="button" class="btn g" id="fl">Edit fields</button></div></section><section><h3>Downloads</h3><label class="row"><span><b>Remove identifiers</b><small>Leave names, IC, RN and free text out</small></span><input type="checkbox" role="switch" id="anon"></label><label class="row"><span><b>Mark abnormal values</b><small>Flag results outside your limits</small></span><input type="checkbox" role="switch" id="mk"></label></section><section><h3>Abnormal values</h3><div class="row"><span><b>Limits and flag style</b><small>Normal ranges and how results are marked</small></span><button type="button" class="btn g" id="rf">Open</button></div></section><section><h3>This device</h3><small id="off">Offline use: not ready yet</small><div class="row"><span><b>Erase data</b><small>Removes the password and all saved records</small></span><button type="button" class="btn g danger" id="wipe">Erase</button></div></section></dialog>
+<dialog id="flds"></dialog><dialog id="pm"></dialog><dialog id="exp"></dialog>
+<dialog id="dlg"><h2>How to use</h2><ol>
+<li>After reading, check and correct the values (can be turned off in <b>Settings</b>), then choose for each record: add as new, add into or replace an existing one, or do not add.</li><li><b>Open file</b> loads an earlier Excel export or saved work.</li><li>Open <b>Settings</b>, then <b>Limits and flag style</b>, and enter your lab's normal limits. Values outside them are marked.</li><li><b>Add files</b> for one patient at a time, in page order. Flatten the page, shoot from directly above, and avoid shadows.</li>
+<li>The <b>MNSI</b> tab scores the questionnaire and foot examination. Tap an answer; tap it again to clear it. <b>One at a time</b> moves on after each answer. <b>Hand to patient</b> shows only the Malay questions.</li><li><b>Download or share</b> lets you pick the patients and whether to include NCS results, either MNSI part, or both. To combine files, use <b>Open file</b> and choose <b>Add into</b>.</li><li><b>Join pages.</b> If a page lands in a new record, open it and use "Merge into".</li>
+<li><b>Check</b> every value against the picture. Yellow rows need special attention, but an unmarked value can still be wrong.</li>
+<li>Type handwritten details into <b>Patient details</b>.</li>
+<li>Tick <b>Checked</b>, then open <b>All data</b> to edit everything in tables. Press <b>Download</b> to save or share.</li>
+<li>Work is <b>autosaved</b>, encrypted, on this device only. Use one tab at a time. Clearing browser data erases it, so <b>Save work</b> regularly as a backup. Saved and exported files are not encrypted.</li><li>The password is asked again 5 hours after you last entered it.</li></ol>
+<p>"Remove identifiers" leaves names, IC, RN, birth dates, staff names and free text out of the Excel and PDF files. Saved work always keeps them.</p><form method="dialog" class="dbtn"><button class="btn">Close</button></form></dialog>
+<script>
+// ---- image clean-up: grey, local threshold, remove table lines
+function skewAngle(src){
+  const sc=700/Math.max(src.width,src.height),W=Math.round(src.width*sc),H=Math.round(src.height*sc);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(src,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
+  const g=(i,j)=>d[4*(j*W+i)+1],pts=[];for(let j=4;j<H-4;j++)for(let i=1;i<W;i+=2){if(g(i,j)<(g(i,j-4)+g(i,j+4))/2-18)pts.push([i-W/2,j]);}
+  let best=0,top=-1;for(let a=-7;a<=7;a+=0.2){const t=Math.tan(a*Math.PI/180),h=new Float64Array(H*2);for(const[i,j]of pts)h[Math.round(j-t*i+H/2)]++;
+    let s=0;for(const v of h)s+=v*v;if(s>top){top=s;best=a;}}return best;
+}
+function cleanImage(src,N=70,C=14){
+  const sc=Math.min(1.5,3000/Math.max(src.width,src.height));const W=Math.round(src.width*sc),H=Math.round(src.height*sc);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.translate(W/2,H/2);x.rotate(-skewAngle(src)*Math.PI/180);x.drawImage(src,-W/2,-H/2,W,H);x.setTransform(1,0,0,1,0,0);
+  const im=x.getImageData(0,0,W,H),d=im.data,g=new Uint8Array(W*H),I=new Float64Array((W+1)*(H+1));
+  for(let i=0;i<W*H;i++)g[i]=(d[4*i]*299+d[4*i+1]*587+d[4*i+2]*114)/1000;
+  for(let y=0;y<H;y++){let s=0;for(let i=0;i<W;i++){s+=g[y*W+i];I[(y+1)*(W+1)+i+1]=I[y*(W+1)+i+1]+s;}}
+  const R=25,b=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let i=0;i<W;i++){const x0=Math.max(0,i-R),x1=Math.min(W,i+R+1),y0=Math.max(0,y-R),y1=Math.min(H,y+R+1);
+    const m=(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((x1-x0)*(y1-y0));b[y*W+i]=g[y*W+i]<m-C?1:0;}
+  const kill=new Uint8Array(W*H);
+  for(let y=0;y<H;y++){let s=0;for(let i=0;i<=W;i++){if(i<W&&b[y*W+i])continue;if(i-s>N)for(let k=s;k<i;k++)for(let q=-1;q<=1;q++)if(y+q>=0&&y+q<H)kill[(y+q)*W+k]=1;s=i+1;}}
+  for(let i=0;i<W;i++){let s=0;for(let y=0;y<=H;y++){if(y<H&&b[y*W+i])continue;if(y-s>N)for(let k=s;k<y;k++)for(let q=-1;q<=1;q++)if(i+q>=0&&i+q<W)kill[k*W+i+q]=1;s=y+1;}}
+  for(let i=0;i<W*H;i++){const v=b[i]&&!kill[i]?0:255;d[4*i]=d[4*i+1]=d[4*i+2]=v;d[4*i+3]=255;}
+  x.putImageData(im,0,0);c.b=b;c.W=W;c.H=H;return c;
+}
+// ---- words -> straightened text lines
+function toLines(words){
+  words=words.filter(w=>w.text.trim()&&/[A-Za-z0-9]/.test(w.text));if(!words.length)return[];
+  const pts=words.map(w=>({t:w.text.trim(),x:(w.bbox.x0+w.bbox.x1)/2,y:(w.bbox.y0+w.bbox.y1)/2,h:w.bbox.y1-w.bbox.y0,c:w.confidence}));
+  const hs=pts.map(p=>p.h).sort((a,b)=>a-b),h=hs[hs.length>>1]||20;
+  let best=0,score=-1;for(let a=-6;a<=6;a+=0.1){const t=Math.tan(a*Math.PI/180),H={};for(const p of pts){const k=Math.round((p.y-t*p.x)/(h/3));H[k]=(H[k]||0)+1;}
+    const s=Object.values(H).reduce((n,v)=>n+v*v,0);if(s>score){score=s;best=t;}}
+  pts.forEach(p=>p.v=p.y-best*p.x);pts.sort((a,b)=>a.v-b.v);
+  const L=[];let cur=[],m=0;for(const p of pts){if(cur.length&&p.v-m>h*0.65){L.push(cur);cur=[];}cur.push(p);m=cur.reduce((n,q)=>n+q.v,0)/cur.length;}
+  if(cur.length)L.push(cur);return L.map(l=>l.sort((a,b)=>a.x-b.x));
+}
+// ---- parser for the neurophysiology lab layout
+const SITES={'Median':['Digit 2'],'Ulnar':['Digit V'],'Superficial peroneal':['LATERAL LEG'],'Sural':['10 cm']};
+const MOTOR={APB:['Wrist','Elbow'],ADM:['Wrist','Below elbow','Above elbow'],EDB:['Ankle','Fibula (head)','Popliteal fossa'],TA:['Fibula (head)','Popliteal fossa'],AH:['Ankle','Popliteal fossa']};
+const DEFM={Median:'APB',Ulnar:'ADM',Peroneal:'EDB',Tibial:'AH'};
+function unitOf(t){const s=t.replace(/[|\[\]_,;:]+$/,'');let m=s.match(/^(.*?)(ms|m\/s|mis|m\/5|mm|[mµμup]?[Vv]|[WLl]V)$/);if(!m)return null;
+  let u=m[2];u=/^(m\/s|mis|m\/5)$/.test(u)?'cv':u==='ms'?'ms':u==='mm'?'mm':'v';return{u,n:m[1]};}
+function values(line){const out=[];for(let i=0;i<line.length;i++){const k=unitOf(line[i].t);if(!k)continue;let n=k.n.replace(/^[|\[(]+/,''),c=line[i].c;
+  if(!n&&i>0&&!unitOf(line[i-1].t)&&/^[|\[(]*[\dOoIlSB.,]+[|\])]*$/.test(line[i-1].t)&&/\d/.test(line[i-1].t)){n=line[i-1].t;c=Math.min(c,line[i-1].c);}
+  n=n.replace(/[|\[\]()]/g,'').replace(',','.');out.push({u:k.u,n,c});}return out;}
+function parsePage(lines){
+  const text=lines.map(l=>l.map(p=>p.t).join(' ')),all=text.join('\n');
+  const pg={fields:{},rows:[],fw:[],text:all,form:/PATIENT\s+DETAILS/i.test(all)};
+  const grab=(k,re)=>{const m=all.match(re);if(m)pg.fields[k]=m[1].trim();};
+  grab('rn',/(?:\bID\s*[#H]?\s*:?|Patient\s*ID\s*:?)\s*([A-Z]\d{5,7})/i);grab('dob_report',/Birth\s*:?\s*(\d\d\/\d\d\/\d{4})/i);
+  grab('sex_report',/Gender\s*:?\s*(Female|Male)/i);grab('exam',/Exam\s*:?\s*(\d{1,2}-[A-Za-z]{3}-\d\d(?:\s+\d{1,2}:\d\d)?)/i);
+  grab('name',/Name\s*:\s*([A-Z][A-Z ,.'@\/]+?)(?=\s+Patient|\n|$)/);grab('reporting',/reporting\s*:?\s*(\d{1,2}\/\d{1,2}\/\d{4})/i);
+  if(!pg.fields.name){const m=text[0]&&text[0].match(/^([A-Z][A-Z .']+, [A-Z .']+)/);if(m)pg.fields.name=m[1];}
+  const sect=(k,a,b)=>{const i=text.findIndex(t=>a.test(t));if(i<0)return;const out=[text[i].replace(a,'').trim()];
+    for(let j=i+1;j<text.length&&!b.test(text[j]);j++)out.push(text[j]);const s=out.join(' ').trim();if(s)pg.fields[k]=s;};
+  sect('hist_report',/Patient\s+History\s*:?/i,/Sensory|Motor/i);
+  sect('interp',/^.*Interpretation(\s+and\s+Conclusions)?\s*:?/i,/^\s*Conclusions|Reported/i);
+  sect('concl',/^\s*Conclusions\s*:?/i,/Reported|Date of report/i);
+  let type='',head=null,block=[],mode='';
+  const flush=()=>{if(!head||!block.length){block=[];return;}
+    const tx=block.map(b=>b.text).join(' ')+' ';const data=block.filter(b=>b.v.length>=3);
+    let mus='';if(type==='Motor'){mus=/Tibialis/i.test(tx)?'TA':/Extensor/i.test(tx)?'EDB':/pollicis/i.test(tx)?'APB':/digiti/i.test(tx)?'ADM':/halluc/i.test(tx)?'AH':DEFM[head.nerve]||'';}
+    const sites=type==='Motor'?MOTOR[mus]||[]:SITES[head.nerve]||[];
+    data.forEach((b,i)=>{const want=type==='Motor'?['ms','v','ms','mm','cv']:['ms','ms','v','ms','mm','cv'];
+      const keys=type==='Motor'?['lat','amp','diff','dist','cv']:['onset','lat','amp','diff','dist','cv'];
+      const r={type,nerve:head.nerve,side:head.side,muscle:mus,site:sites[i]||'?',onset:'',lat:'',amp:'',diff:'',dist:'',cv:'',flag:[]};
+      let p=0;want.forEach((u,j)=>{let q=b.v.findIndex((v,idx)=>idx>=p&&v.u===u);
+        if(q<0||q>p+1){r.flag.push(keys[j]+' not read');return;}p=q+1;const v=b.v[q];
+        if(v.n==='')return;if(!/^\d+(\.\d+)?$/.test(v.n)){r.flag.push(keys[j]+' unreadable: '+v.n);return;}
+        r[keys[j]]=v.n;if((u==='ms'||(type==='Motor'&&u==='v'))&&!v.n.includes('.'))r.flag.push(keys[j]+' has no decimal point');
+        if(v.c<80)r.flag.push(keys[j]+' low confidence');});
+      pg.rows.push(r);});
+    if(data.length!==sites.length&&data.length)pg.rows.slice(-data.length).forEach(r=>r.flag.push('row count differs from template'));
+    block=[];};
+  lines.forEach((l,i)=>{const t=text[i];
+    if(/F[- ]?Wave/i.test(t)){flush();mode='fw';return;}
+    if(/Sensory\s+Nerve\s+Cond/i.test(t)){flush();type='Sensory';mode='';return;}
+    if(/Motor\s+Nerve\s+Cond/i.test(t)){flush();type='Motor';mode='';return;}
+    if(/Onset/i.test(t)&&/Latency|Peak|Amplitude/i.test(t)){type='Sensory';return;}
+    if(/Interpretation|Conclusions/i.test(t)){flush();mode='end';return;}
+    if(mode==='fw'){const m=t.match(/(Tibial|Peroneal|Median|Ulnar)\s*[.,]?\s*([RL])\b\D*(\d+\.\d)\D+(\d+\.\d)/i);if(m)pg.fw.push({nerve:m[1],side:m[2],m:m[3],f:m[4]});return;}
+    if(mode==='end')return;
+    const hd=nerveHead(t);
+    if(hd){flush();head={nerve:hd[0],side:hd[1]};if(!type||hd[0]==='Tibial')type='Motor';if(/Sural|Superficial/.test(hd[0]))type='Sensory';return;}
+    const v=values(l);
+    if(!type&&v.length)type=v.some(a=>a.u==='v')&&v.length<=5?'Motor':type;
+    block.push({text:t,v});
+  });
+  flush();
+  if(!type){}
+  return pg;
+}
+function checkRow(r){const f=[],n=k=>r[k]===''?null:+r[k];const base=r.type==='Sensory'?n('onset'):n('diff');
+  if(n('cv')&&n('dist')&&base&&Math.abs(n('dist')/base-n('cv'))>2)f.push('velocity does not match distance / latency');
+  if(n('cv')>80)f.push('velocity implausible');if(n('lat')>30||n('onset')>30)f.push('latency implausible');
+  if(n('dist')>500)f.push('distance implausible');return f;}
+// merge two reading passes: fill gaps, flag disagreements
+function mergePages(a,b){
+  const K=['onset','lat','amp','diff','dist','cv'],key=r=>[r.type,r.nerve,r.side,r.muscle,r.site].join('|');
+  if(b.rows.length>a.rows.length)[a,b]=[b,a];
+  for(const q of b.rows){const r=a.rows.find(r=>key(r)===key(q));if(!r){if(q.site!=='?'&&K.some(k=>q[k]!=='')){a.rows.push(q);q.flag.push('found in one pass only');}continue;}
+    for(const k of K){if(q[k]==='')continue;if(r[k]===''){r[k]=q[k];r.flag.push(k+' read in one pass only');}
+      else if(+r[k]!==+q[k])r.flag.push(k+' passes disagree: '+r[k]+' / '+q[k]);}}
+  for(const k in b.fields)if(!a.fields[k])a.fields[k]=b.fields[k];
+  if(b.fw.length>a.fw.length)a.fw=b.fw;a.form=a.form||b.form;return a;
+}
+if(typeof module!=='undefined')module.exports={mergePages,toLines,parsePage,checkRow};
+
+const PF=[['sid','Study ID'],['name','Name'],['rn','RN / Patient ID'],['ic','IC number'],['dob_report','DOB on report'],['dob_form','DOB on form'],['sex_report','Gender'],['age_form','Age'],['ethnic','Ethnicity'],['case','Lab case no.'],['ward','Ward / clinic'],['address','Address'],['exam','Exam date'],['reporting','Report date'],['reqdate','Request date'],['requester','Requested by'],['refer','Referring physician'],['examiner','Examining physician'],['reporter','Reported by'],['hist_report','History (report)'],['hist_form','History (form, type it in)'],['susp','Suspected diagnosis'],['nerves_req','Nerves requested'],['interp','Interpretation'],['concl','Conclusions'],['other','Other notes'],['raw','All text read']];
+const LONGF=new Set(['hist_report','hist_form','susp','interp','concl','other','raw']);
+const K=['onset','lat','amp','diff','dist','cv'],RK=['type','nerve','side','muscle','site',...K];
+let patients=[];const $=s=>document.querySelector(s),say=t=>$('#st').textContent=t,say_=0;
+let unsaved=false,current=0,tab='results',shot=0,zoom=1;
+const el=(t,a={},...c)=>{const e=Object.assign(document.createElement(t),a);e.append(...c);return e;};
+function newPatient(){const p={rows:[],fw:[],images:[],verified:false};PF.forEach(([k])=>p[k]='');p.sid=inbox?'':nextSid();bucket().push(p);return p;}
+function patientFor(rn){return (rn&&bucket().find(p=>p.rn===rn))||(()=>{const p=newPatient();p.rn=rn||'';return p;})();}
+function addPage(pg,img){
+  const p=patientFor(pg.fields.rn);for(const k in pg.fields)if(!p[k])p[k]=pg.fields[k];
+  for(const r of pg.rows){const o=p.rows.find(o=>['type','nerve','side','muscle','site'].every(k=>o[k]===r[k]));
+    if(!o)p.rows.push(r);else for(const k of K){if(!o[k])o[k]=r[k];else if(r[k]&&+r[k]!==+o[k])o.flag.push(k+' differs between photos: '+r[k]);}}
+  for(const f of pg.fw)if(!p.fw.some(o=>o.nerve===f.nerve&&o.side===f.side))p.fw.push(f);
+  p.raw+=(p.raw?'\n---\n':'')+pg.text;if(img)p.images.push(img);
+}
+let worker;const V=new URL('vendor/',location.href).href;
+async function ocr(canvas,psm){if(!worker){say('Loading the reading engine...');worker=await Tesseract.createWorker('eng',1,{workerPath:V+'worker.min.js',corePath:V.slice(0,-1),langPath:V.slice(0,-1),workerBlobURL:false});}
+  await worker.setParameters({tessedit_pageseg_mode:psm});return (await worker.recognize(canvas)).data.words;}
+const thumb=c=>{const s=Math.min(1,1400/c.width),t=el('canvas',{width:c.width*s,height:c.height*s});t.getContext('2d').drawImage(c,0,0,t.width,t.height);return t.toDataURL('image/jpeg',.7);};
+async function readImage(src,label){
+  say('Reading '+label+' (step 1 of 3)...');const page=cleanImage(src,70,14),w1=await ocr(page,'11');
+  say('Reading '+label+' (step 2 of 3: table boxes)...');const a=parsePage(toLines(await readCells(page,w1)));
+  say('Reading '+label+' (step 3 of 3)...');const b=parsePage(toLines(await ocr(cleanImage(src,100,11),'11')));
+  addPage(mergePages(a,b),thumb(src));
+}
+const loadImg=url=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;});
+async function unzip(file){const b=new Uint8Array(await file.arrayBuffer()),v=new DataView(b.buffer);let e=b.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  let o=v.getUint32(e+16,true);const out={};for(let n=v.getUint16(e+10,true);n>0;n--){const m=v.getUint16(o+10,true),cs=v.getUint32(o+20,true),nl=v.getUint16(o+28,true),lo=v.getUint32(o+42,true);
+    const name=new TextDecoder().decode(b.slice(o+46,o+46+nl)),st=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),d=b.slice(st,st+cs);
+    out[name]=async()=>m===0?new Blob([d]):new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();o+=46+nl+v.getUint16(o+30,true)+v.getUint16(o+32,true);}
+  return out;}
+async function readDocx(file){
+  const z=await unzip(file),xml=new DOMParser().parseFromString(await(await z['word/document.xml']()).text(),'application/xml');
+  const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',txt=n=>[...n.getElementsByTagNameNS(W,'t')].map(t=>t.textContent).join('');
+  const lines=[];const walk=n=>{for(const c of n.children){if(c.localName==='tr')lines.push([...c.getElementsByTagNameNS(W,'tc')].map(txt).join(' '));else if(c.localName==='p')lines.push(txt(c));else walk(c);}};walk(xml.documentElement);
+  if(lines.join('').trim())addPage(parsePage(lines.filter(l=>l.trim()).map(l=>l.trim().split(/\s+/).map((t,i)=>({t,x:i,c:99})))));
+  for(const n in z)if(/^word\/media\/.*\.(png|jpe?g)$/i.test(n))await readImage(await loadImg(URL.createObjectURL(await z[n]())),file.name);
+}
+async function readPdf(file){
+  pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
+  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:2.6}),c=el('canvas',{width:vp.width,height:vp.height});await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;await readImage(c,file.name+' page '+i);}
+}
+const flags=r=>r.all||[...r.flag,...checkRow(r)];
+// ---- narrow the records to what was chosen (copies only; saved data is never changed)
+function pick(o){const no=(k,v)=>(o[k]||[]).includes(v),nerve=x=>!no('noNerve',x.nerve)&&!no('noSide',x.side);
+  return o.list.map(p=>({...p,allRows:p.rows,rows:p.rows.filter(r=>o[r.type==='Motor'?'motor':'sens']!==false&&nerve(r)).map(r=>{const c={...r,all:flags(r)};(o.noK||[]).forEach(k=>c[k]='');return c;}),fw:o.fwave===false?[]:p.fw.filter(nerve)}));}
+//XLSX
+const refSheet=()=>marking()?[['Reference values',[['Study type','Nerve','Muscle','Site','Measure','Rule','Value or from','To'],...refs.filter(x=>x.a!=='').map(x=>[x.type,x.nerve,x.muscle,x.site,PN[x.param],OPS.find(o=>o[0]===x.op)[1],num(x.a),x.op==='range'?num(x.b):''])]]]:[];
+const abnSheet=list=>marking()&&FMT.out.xlsx.list?[['Abnormal',[['Study ID',...ABN],...list.flatMap(p=>abnList(p).map(a=>[p.sid,...a.map((v,i)=>i===5?num(v):v)]))]]]:[];
+const num=s=>/^-?\d+(\.\d+)?$/.test(s)?+s:s;
+const everything=()=>({list:patients,ncs:true,q:true,e:true,merge:true});
+const MEANS={'Study_ID':'Study code given to the patient by the app','Onset latency (ms)':'Onset latency in milliseconds','Latency (ms; sensory: peak)':'Latency in milliseconds (peak latency for sensory studies)','Amplitude (sensory µV, motor mV)':'Response amplitude: µV for sensory, mV for motor','Latency difference (ms)':'Difference between latencies, in milliseconds','Distance (mm)':'Distance used for velocity, in millimetres','CV (m/s)':'Conduction velocity in metres per second','Study ID':'Study code given to the patient by the app','Checked':'Record ticked as checked against the originals (Yes / NO)','Record checked':'Record ticked as checked against the originals (Yes / NO)',
+  'Type':'Sensory or Motor study','Study type':'Sensory, Motor or F-wave','Nerve':'Nerve tested','Side':'R = right, L = left','Muscle':'Recording muscle (motor studies)','Site':'Stimulation or recording site','Amplitude unit':'µV for sensory, mV for motor',
+  'To check':'Reading or plausibility warnings','Item to check':'Reading, plausibility or duplicate warning','Abnormal':'Measurements outside the entered limits','M-latency (ms)':'M-wave latency in milliseconds','F-latency (ms)':'F-wave latency in milliseconds',
+  'Measure':'Name of the measurement','Value':'Measured value','Unit':'Unit of the value','Result':'High, low or differs from the limit','Normal limit':'Limit entered in the app','Rule':'How the limit is applied','Value or from':'Limit, or lower end of a range','To':'Upper end of a range','Date':'Date of the reading',
+  'Questionnaire /13':'MNSI part A score, 0 to 13','Exam /10':'MNSI part B score, 0 to 10','Exam without monofilament /8':'MNSI part B score without monofilament, 0 to 8','Assessment date':'Date of MNSI assessment','Examiner':'Person who did the MNSI assessment','Result A':'Part A interpretation','Result B':'Part B interpretation'};
+function meaning(h){
+  if(MEANS[h])return MEANS[h];
+  const q=h.match(/^Q(\d+)$/);if(q)return'Questionnaire item (Ya / Tidak): '+MQ[q[1]-1];
+  for(const[,n]of SIDES){for(const[,t,opt]of EX)if(h===n+' '+t)return'Foot examination. Options: '+opt.map(x=>x[0]+' = '+x[1]).join(', ');
+    if(h===n+' signs')return'Signs seen: '+SIGNS.join('; ');if(h===n+' monofilament correct /10')return'Correct monofilament responses out of 10';if(h===n+' other')return'Free text';}
+  return PF.some(a=>a[1]===h)?'Patient detail: '+h:h;}
+function dictionary(book,codes){const out=[['Sheet','Column','Meaning']];
+  const clean=h=>'MNSI_'+h.replace('/','of').replace(/[^A-Za-z0-9]+/g,'_');
+  const wide=new Map(Object.keys(MEANS).concat(Array.from({length:15},(x,i)=>'Q'+(i+1)),SIDES.flatMap(([,n])=>[...EX.map(x=>n+' '+x[1]),n+' signs',n+' monofilament correct /10',n+' other'])).map(h=>[clean(h),meaning(h)]));
+  for(const[name,rows]of book)for(const h of rows[0])out.push([name,h,(name==='Wide'&&(codes[h]||wide.get(h)))||meaning(h)]);
+  return['Dictionary',out];}
+function sheets(o=everything()){
+  const list=pick(o),part={q:o.q,e:o.e},anon=$('#anon').checked;
+  const val=(r,k)=>(r[k]!==''&&+r[k]===0&&['onset','lat','diff'].includes(k))?'':num(r[k]);
+  const M=marking(),paint=(v,c,t)=>{if(!M||!c)return v;const o=FMT.out.xlsx;return{v,x:{suffix:[symbol('xlsx',c),o.limit&&t?'('+t+')':''].filter(Boolean).join(' '),look:o.look,bg:hue(c)[1],fg:hue(c)[2]}};},note=r=>K.filter(k=>flagRow(r,k)).map(k=>PN[k].split(' (')[0]+' '+WORD[flagRow(r,k)].slice(2).toLowerCase()).join('; ');
+  const P=[[...PF.map(a=>a[1]),'Checked'],...list.map(p=>[...PF.map(([k])=>p[k]),p.verified?'Yes':'NO'])];
+  const L=[['Study ID','Type','Nerve','Side','Muscle','Site','Onset latency (ms)','Latency (ms; sensory: peak)','Amplitude (sensory µV, motor mV)','Latency difference (ms)','Distance (mm)','CV (m/s)','Amplitude unit','To check','Record checked',...(M?['Abnormal']:[])]];
+  const cols=[],w={},codes={};
+  list.forEach(p=>{w[p.sid]={};p.rows.forEach(r=>{L.push([p.sid,r.type,r.nerve,r.side,r.muscle,r.site,...K.map(k=>paint(val(r,k),flagRow(r,k),lim(r,k))),unit(r.type,'amp'),flags(r).join('; '),p.verified?'Yes':'NO',...(M?[note(r)]:[])]);
+    K.forEach(k=>{const v=val(r,k);if(v==='')return;const c=[r.type[0],r.nerve,r.side,r.muscle,r.site,k,unit(r.type,k).replace('µ','u').replace('/','_per_')].filter(Boolean).join('_').replace(/[^A-Za-z0-9_]+/g,'');if(!cols.includes(c))cols.push(c);codes[c]=[r.type,r.nerve,r.side,r.muscle,r.site].filter(Boolean).join(', ')+': '+PN[k].split(' (')[0]+' ('+unit(r.type,k)+')';w[p.sid][c]=paint(v,flagRow(r,k),lim(r,k));});});});
+  const F=[['Study ID','Nerve','Side','M-latency (ms)','F-latency (ms)'],...list.flatMap(p=>p.fw.map(f=>[p.sid,f.nerve,f.side,num(f.m),paint(num(f.f),flagF(f),flim(f))]))];
+  cols.sort();const t=o.merge&&(o.q||o.e)&&list.some(p=>hasPart(p,part))?mnsiTable(list,anon,part):null;
+  const Wd=[['Study_ID','Checked',...cols,...(t?t.head.map(h=>'MNSI_'+h.replace('/','of').replace(/[^A-Za-z0-9]+/g,'_')):[])],...list.map(p=>[p.sid,p.verified?'Yes':'NO',...cols.map(c=>w[p.sid][c]??''),...(t?t.row(p):[])])];
+  const C=[['Study ID','Item to check','Record checked'],...list.flatMap(p=>[...p.rows.filter(r=>flags(r).length).map(r=>[p.sid,[r.type,r.nerve,r.side,r.muscle,r.site].filter(Boolean).join(' ')+': '+flags(r).join('; '),p.verified?'Yes':'NO']),...issues(p).map(t=>[p.sid,t,p.verified?'Yes':'NO'])])];
+  let Pt=P;if(anon){const keep=PF.map((a,i)=>DROP.has(a[0])?-1:i).filter(i=>i>=0).concat(PF.length);Pt=P.map(r=>keep.map(i=>r[i]));}
+  const keepL=L[0].map((h,i)=>i<6||i>11||!(o.noK||[]).includes(K[i-6]));
+  const keepP=Pt[0].map(h=>!PF.some(([k,n])=>n===h&&k!=='sid'&&(o.noFields||[]).includes(k)));
+  const cut=(rows,keep)=>rows.map(r=>r.filter((v,i)=>keep[i])),rowsOn=o.sens!==false||o.motor!==false;
+  const book=[['Patients',cut(Pt,keepP)],...(o.ncs?[...(rowsOn?[['Long',cut(L,keepL)],['Wide',Wd]]:[]),...(o.fwave!==false?[['F-waves',F]]:[]),['To check',C],...abnSheet(list),...refSheet()]:[]),...mnsiSheets(list,anon,part)].filter(([n])=>!(o.noSheet||[]).includes(n));
+  return (o.noSheet||[]).includes('Dictionary')?book:[...book,dictionary(book,codes)];
+}
+const esc=s=>String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colName=i=>(i>=26?colName(Math.floor(i/26)-1):'')+String.fromCharCode(65+i%26);
+function crc(b){let c,r=-1;for(const x of b){c=(r^x)&255;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;r=(r>>>8)^c;}return (r^-1)>>>0;}
+function zip(files){const parts=[],dir=[];let off=0;const le=(...a)=>{const o=[];for(const[v,n]of a)for(let i=0;i<n;i++)o.push((v>>>(8*i))&255);return new Uint8Array(o);};
+  for(const[name,text]of files){const n=new TextEncoder().encode(name),d=new TextEncoder().encode(text),c=crc(d),com=[[20,2],[0x800,2],[0,2],[0,2],[33,2],[c,4],[d.length,4],[d.length,4],[n.length,2],[0,2]];
+    parts.push(le([0x04034b50,4],...com),n,d);dir.push(le([0x02014b50,4],[20,2],...com,[0,2],[0,2],[0,2],[0,4],[off,4]),n);off+=30+n.length+d.length;}
+  const size=dir.reduce((s,a)=>s+a.length,0);return new Blob([...parts,...dir,le([0x06054b50,4],[0,4],[files.length,2],[files.length,2],[size,4],[off,4],[0,2])]);}
+function xlsx(sh){
+  const keys=[],ids=new Map(),styleOf=x=>{const k=JSON.stringify(x);if(!ids.has(k)){ids.set(k,2+keys.length);keys.push(x);}return ids.get(k);};
+  sh=sh.map(([n,rows])=>[n,rows.map(r=>r.map(v=>v&&typeof v==='object'?{v:v.v,s:styleOf(v.x)}:v))]);
+  const head='<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>';
+  const styles='<numFmts count="'+Math.max(1,keys.length)+'">'+(keys.map((x,i)=>'<numFmt numFmtId="'+(164+i)+'" formatCode="'+esc(x.suffix?'General" '+x.suffix+'"':'General')+'"/>').join('')||'<numFmt numFmtId="164" formatCode="General"/>')+'</numFmts>'
+    +'<fonts count="'+(2+keys.length)+'"><font><sz val="11"/><name val="Calibri"/></font>'+head+keys.map(x=>'<font><b/>'+(x.look==='bw'?'<u/>':'')+'<sz val="11"/><color rgb="FF'+(x.look==='colour'?x.fg:'000000')+'"/><name val="Calibri"/></font>').join('')+'</fonts>'
+    +'<fills count="'+(3+keys.length)+'"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F4C5C"/></patternFill></fill>'+keys.map(x=>x.look==='colour'?'<fill><patternFill patternType="solid"><fgColor rgb="FF'+x.bg+'"/></patternFill></fill>':'<fill><patternFill patternType="none"/></fill>').join('')+'</fills>'
+    +'<borders count="2"><border/><border><left style="medium"/><right style="medium"/><top style="medium"/><bottom style="medium"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs>'
+    +'<cellXfs count="'+(2+keys.length)+'"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/>'+keys.map((x,i)=>'<xf numFmtId="'+(164+i)+'" fontId="'+(2+i)+'" fillId="'+(3+i)+'" borderId="'+(x.look==='bw'?1:0)+'" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>';
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',ns='http://schemas.openxmlformats.org/',R=ns+'officeDocument/2006/relationships';
+  const files=[['[Content_Types].xml',X+`<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sh.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+   ['_rels/.rels',X+`<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+   ['xl/workbook.xml',X+`<workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${R}"><sheets>${sh.map((s,i)=>`<sheet name="${s[0]}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+   ['xl/_rels/workbook.xml.rels',X+`<Relationships xmlns="${ns}package/2006/relationships">${sh.map((s,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rIdS" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+   ['xl/styles.xml',X+`<styleSheet xmlns="${ns}spreadsheetml/2006/main">${styles}</styleSheet>`]];
+  sh.forEach(([n,rows],s)=>files.push([`xl/worksheets/sheet${s+1}.xml`,X+`<worksheet xmlns="${ns}spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="${Math.max(1,rows[0].length)}" width="18" customWidth="1"/></cols><sheetData>`+rows.map((r,i)=>`<row r="${i+1}">`+r.map((v,j)=>{const a=colName(j)+(i+1);const o=v&&typeof v==='object';const st=o?' s="'+v.s+'"':i?'':' s="1"';if(o)v=v.v;return v===''||v==null?'':typeof v==='number'?`<c r="${a}"${st}><v>${v}</v></c>`:`<c r="${a}"${st} t="inlineStr"><is><t xml:space="preserve">${esc(String(v).slice(0,32000))}</t></is></c>`;}).join('')+'</row>').join('')+'</sheetData></worksheet>']));
+  return zip(files);
+}
+function download(blob,name){const a=el('a',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove();}
+const unchecked=()=>patients.filter(p=>!p.verified).length;
+
+function issues(p){const o=[...(p.notes||[])];if(!(p.allRows||p.rows).length)o.push('No nerve results entered');
+  const m=p.ic.replace(/\D/g,''),d=p.dob_report.split('/');
+  if(m.length===12&&d.length===3&&(d[0]!==m.slice(2,4)||d[1]!==m.slice(4,6)||d[2].slice(2)!==m.slice(0,2)))o.push('Date of birth on report (read as month/day/year) does not match IC number');
+  const id=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  for(const[k,t]of[['rn','RN'],['ic','IC number']]){const same=id(p[k])?patients.filter(q=>q.sid!==p.sid&&id(q[k])===id(p[k])).map(q=>q.sid):[];if(same.length)o.push('Same '+t+' as '+same.join(', ')+'. Check for a duplicate or repeat visit.');}
+  return o;}
+const flagged=p=>p.rows.filter(r=>flags(r).length).length+issues(p).length;
+function badge(p){return el('span',{className:'tag'+(p.verified?' ok':'')},p.verified?'Checked':flagged(p)?flagged(p)+' to check':'Needs review');}
+function render(){draw_();labelCells();navSync();dirty();}
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+let lastView='records',listOpen=false;
+function navSync(){
+  if(view!==lastView){history.pushState({view},'');lastView=view;scrollTo(0,0);}
+  document.body.dataset.view=view;
+  for(const b of $('#nav').children){b.setAttribute('aria-current',b.dataset.v===view?'page':'false');b.disabled=['all','sum'].includes(b.dataset.v)&&!patients.length;}
+  for(const b of document.querySelectorAll('#main button'))if(b.textContent.includes('Back to records'))b.remove();
+  if(view==='all')allTools();
+  if(view==='ref'||view==='fmt')abnormalBar();
+  const side=$('#main nav');if(!side)return;
+  side.classList.toggle('show',listOpen);
+  side.prepend(el('button',{type:'button',className:'btn g lt',textContent:(listOpen?'Hide':'Show')+' patient list ('+patients.length+')',onclick:()=>{listOpen=!listOpen;render();}}));
+  const step=(t,d)=>el('button',{type:'button',className:'btn g',textContent:t,disabled:!patients[current+d],onclick:()=>go(current+d)});
+  $('#main .rec').before(el('div',{className:'steps-nav'},step('‹ Previous',-1),el('span',{},'Patient '+(current+1)+' of '+patients.length),step('Next ›',1)));
+  side.querySelectorAll('.pt').forEach(b=>b.addEventListener('click',()=>listOpen=false,true));
+}
+function summary(){
+  const open=(p,t)=>el('button',{type:'button',className:'btn g',textContent:p.sid+'  '+(p.name||'(no name)'),onclick:()=>{view='records';tab=t;go(patients.indexOf(p));}});
+  const row=(title,list,t='results')=>list.length?el('details',{},el('summary',{},el('span',{},title),el('b',{},String(list.length))),el('div',{},...list.map(p=>open(p,t)))):el('p',{className:'done'},el('span',{},title),el('b',{},'None'));
+  const stat=(n,t)=>el('div',{},el('b',{},String(n)),el('span',{},t)),done=patients.filter(p=>p.verified).length;
+  const at=+localStorage.getItem('ncs-backup'),limits=refs.some(x=>x.a!=='');
+  $('#main').append(el('div',{className:'card all sum'},el('h2',{},'Summary'),
+    el('div',{className:'stats'},stat(patients.length,'Patients'),stat(done,'Checked'),stat(patients.length-done,'Not checked')),
+    el('h3',{},'Needs attention'),
+    row('Not checked against originals',patients.filter(p=>!p.verified)),
+    row('Values to check',patients.filter(p=>p.rows.length&&flagged(p))),
+    row('Possible duplicates (same RN or IC)',patients.filter(p=>issues(p).some(t=>t.startsWith('Same ')))),
+    row('No NCS results',patients.filter(p=>!p.rows.length)),
+    row('No MNSI part A (questionnaire)',patients.filter(p=>!hasQ(p)),'mnsi'),
+    row('No MNSI part B (foot examination)',patients.filter(p=>!hasE(p)),'mnsi'),
+    el('h3',{},'Results'),
+    limits?row('Patients with abnormal values',patients.filter(p=>abnormal(p))):el('p',{},'Abnormal values are not counted yet. Enter your limits in Settings.'),
+    el('h3',{},'Backup'),el('p',{},at?'Save work last pressed on this device: '+new Date(at).toLocaleString():'No backup recorded yet. Press Save work in Records.')));}
+let find='',mainView='records';
+function abnormalBar(){const tab_=(v,t)=>el('button',{type:'button',className:'tab'+(view===v?' on':''),textContent:t,onclick:()=>{view=v;history.replaceState({view},'');lastView=v;render();}});
+  $('#main').prepend(el('div',{className:'sub-head'},el('button',{type:'button',className:'btn g',textContent:'‹ Back to Settings',onclick:()=>{view=mainView;render();$('#set').showModal();}}),el('h2',{},'Abnormal values'),el('div',{className:'tabs'},tab_('ref','Reference values'),tab_('fmt','Flag style'))));}
+function allTools(){const card=$('#main .all');if(!card)return;const rows=[];
+  for(const tr of card.querySelectorAll('tr')){const td=tr.querySelector('td');if(!td)continue;const i=patients.findIndex(p=>p.sid===td.textContent);if(i<0)continue;
+    rows.push([tr,(patients[i].sid+' '+patients[i].name+' '+patients[i].rn).toLowerCase()]);
+    td.replaceChildren(el('button',{type:'button',className:'link',textContent:patients[i].sid,title:'Open this record',onclick:()=>{view='records';go(i);}}));}
+  const apply=()=>rows.forEach(([tr,t])=>tr.hidden=!t.includes(find));
+  card.querySelector('.tabs').after(el('input',{type:'search',className:'find',value:find,placeholder:'Search by study ID, name or RN',ariaLabel:'Search patients',oninput:e=>{find=e.target.value.toLowerCase();apply();}}));apply();}
+function go(i){if(!patients[i])return;current=i;shot=0;zoom=1;listOpen=false;render();}
+for(const b of $('#nav').children)b.onclick=()=>{view=b.dataset.v;render();};
+history.replaceState({view:'records'},'');
+addEventListener('popstate',e=>{if(!ready)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close());view=lastView=e.state?.view||'records';render();});
+addEventListener('keydown',e=>{if(!ready||!e.altKey||view!=='records'||document.querySelector('dialog[open]'))return;const d={ArrowUp:-1,ArrowDown:1}[e.key];if(d){e.preventDefault();go(current+d);}});
+function draw_(){
+  const M=$('#main');fill();M.replaceChildren();
+  if(view==='ref')return refView();
+  if(view==='fmt')return fmtView();
+  if(view==='all'&&patients.length)return grid();
+  if(view==='sum'&&patients.length)return summary();
+  if(!patients.length){const d=el('div',{className:'card drop'},el('h2',{},TOUCH?'Add your NCS reports':'Drop your NCS reports here'),el('p',{},(TOUCH?'Tap':'Or click')+' Add files. Photos, screenshots, PDF or Word.'),
+      el('div',{className:'steps'},...['Add files','Check the values','Export to Excel or PDF'].map((t,i)=>el('span',{},el('b',{},String(i+1)),t))));M.append(d);return;}
+  current=Math.min(current,patients.length-1);const p=patients[current];
+  const side=el('nav',{className:'card'},el('div',{},el('b',{},patients.filter(q=>q.verified).length+' of '+patients.length+' checked')),el('br'),el('input',{type:'search',placeholder:'Find patient',ariaLabel:'Find patient',oninput:e=>side.querySelectorAll('.pt').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(e.target.value.toLowerCase()))}),
+    ...patients.map((q,i)=>el('button',{className:'pt'+(i===current?' on':''),onclick:()=>{current=i;shot=0;zoom=1;render();}},el('div',{},q.sid+'  '+(q.name||'(no name yet)')),badge(q),abnormal(q)?el('span',{className:'tag ab'},abnormal(q)+' abnormal'):'')));
+  const ver=el('input',{type:'checkbox',checked:p.verified});ver.onchange=()=>{p.verified=ver.checked;dirty();render();};
+  const move=el('select',{},el('option',{value:''},'Merge into...'),...patients.map((q,j)=>j===current?'':el('option',{value:j},q.sid+' '+q.name)));
+  move.onchange=()=>{const q=patients[+move.value];if(p.rn&&q.rn&&p.rn!==q.rn&&!confirm('These records have different RN numbers. Merge anyway?')){move.value='';return;}
+    PF.forEach(([k])=>{if(k==='sid')return;if(k==='raw')q.raw+='\n'+p.raw;else if(!q[k])q[k]=p[k];});mergeExtra(q,p);q.rows.push(...p.rows);q.fw.push(...p.fw);q.images.push(...p.images);q.verified=false;patients.splice(current,1);current=patients.indexOf(q);dirty();render();};
+  const del=el('button',{className:'btn g',onclick:()=>{if(confirm('Delete record '+p.sid+'?')){patients.splice(current,1);dirty();render();}}},'Delete');
+  const top=el('div',{className:'rec'},el('h2',{},p.sid+'  '+p.name),el('label',{},ver,' Checked against originals'),el('div',{className:'ra'},el('button',{className:'btn',textContent:'Download or share',onclick:()=>exportDialog(p)}),move,Object.assign(del,{className:'btn g danger'})));
+  const body=el('div',{});
+  const tabs=el('div',{className:'tabs'},...[['results','Results'],['details','Patient details'],['mnsi','MNSI'],['fw','F-waves'],['raw','Source text']].map(([k,n])=>el('button',{className:'tab'+(tab===k?' on':''),onclick:()=>{tab=k;render();}},n)));
+  const warn=issues(p).map(t=>el('div',{className:'alert'},t));
+  const abn=FMT.out.screen.list?abnList(p):[];if(abn.length)warn.push(el('details',{className:'abn'},el('summary',{},'Show the '+abn.length+' abnormal results'),...abn.map(a=>el('div',{},[a[1],a[2],a[3]].filter(Boolean).join(' ')+', '+a[4]+': '+a[5]+' '+a[6]+' '+a[7]+' (normal '+a[8]+' '+a[6]+')'))));
+  if(tab==='mnsi')body.append(mnsiForm(p));
+  else if(tab==='details')body.append(detailsForm(p));
+  else if(tab==='raw')body.append(el('textarea',{rows:22,value:p.raw,readOnly:true}));
+  else if(tab==='fw'){const t=el('textarea',{rows:6,value:p.fw.map(f=>[f.nerve,f.side,f.m,f.f].join(' ')).join('\n')});t.onchange=()=>{p.fw=t.value.split('\n').map(l=>l.trim().split(/\s+/)).filter(a=>a.length===4).map(([nerve,side,m,f])=>({nerve,side,m,f}));p.verified=false;dirty();};
+    body.append(el('p',{},'One line each: nerve, side, M-latency, F-latency (for example: Tibial L 7.9 65.1)'),t,...p.fw.filter(flagF).map(f=>el('div',{className:'alert'},f.nerve+' '+f.side+' F-latency '+f.f+': '+WORD[flagF(f)])));}
+  else{const wrap=el('div');types(p.rows).forEach(type=>{const tb=el('table',{className:'res'});tb.append(el('tr',{},...['Nerve','Side','Muscle','Site',...heads(type),''].map(h=>el('th',{},h))));
+    p.rows.forEach((r,ri)=>{if(r.type!==type)return;
+      const note=el('td',{colSpan:11}),nr=el('tr',{className:'note'},note),tr=el('tr');const upd=()=>{const f=flags(r);note.textContent=[...new Set(f)].join('; ');tr.className=f.length?'bad':'';nr.hidden=!f.length;};
+      RK.slice(1).forEach(k=>{const i=el('input',{value:r[k],ariaLabel:k});if(K.includes(k))i.inputMode='decimal';i.oninput=()=>{r[k]=i.value.trim();r.flag=r.flag.filter(f=>!f.startsWith(k+' '));p.verified=false;dirty();upd();};const td=el('td',{className:k==='site'||k==='nerve'?k:''},i);tr.append(td);if(K.includes(k)){mark(td,flagRow(r,k),lim(r,k));i.addEventListener('input',()=>mark(td,flagRow(r,k),lim(r,k)));}else i.addEventListener('change',render);});
+      tr.append(el('td',{},el('button',{className:'tab',title:'Delete row',onclick:()=>{p.rows.splice(ri,1);dirty();render();}},'✕')));upd();tb.append(tr,nr);});
+    wrap.append(el('h4',{},type+' nerve conduction'),el('div',{className:'sc'},tb));});
+    const add=t=>el('button',{className:'btn g',onclick:()=>{p.rows.push({type:t,nerve:'',side:'',muscle:'',site:'',onset:'',lat:'',amp:'',diff:'',dist:'',cv:'',flag:[]});p.verified=false;dirty();render();}},'+ '+t+' row');
+    body.append(wrap,el('div',{className:'adds'},add('Sensory'),add('Motor')));}
+  let pics;
+  if(p.images.length){shot=Math.min(shot,p.images.length-1);const img=el('img',{src:p.images[shot],alt:'Source page'});img.style.width=zoom*100+'%';
+    const z=(t,f)=>el('button',{className:'btn g',onclick:()=>{f();render();}},t);
+    pics=el('div',{},el('div',{className:'pager'},z('‹',()=>shot=(shot+p.images.length-1)%p.images.length),'Page '+(shot+1)+' of '+p.images.length,z('›',()=>shot=(shot+1)%p.images.length),z('−',()=>zoom=Math.max(1,zoom-.5)),z('+',()=>zoom=Math.min(4,zoom+.5))),el('div',{className:'view'},img));}
+  else pics=el('p',{},'No picture for this record.');
+  M.append(side,el('div',{className:'card'},top,...warn,el('div',{className:'two'},pics,el('div',{},tabs,body))));
+}
+const legend=out=>[['H','above'],['L','below'],['X','differs']].filter(([c])=>symbol(out,c)).map(([c,w])=>symbol(out,c)+' = '+w).join(',  ')||'by cell style';
+function buildPrint(){
+  const P=$('#print'),o=FMT.out.print;P.replaceChildren();
+  const table=rows=>el('table',{},...rows.map((r,i)=>el('tr',{},...r.map(v=>{if(!v||typeof v!=='object')return el(i?'td':'th',{},String(v??''));const td=el('td',{className:'flag '+o.look},v.v);if(o.look==='colour'){td.style.background='#'+hue(v.c)[1];td.style.color='#'+hue(v.c)[2];}return td;}))));
+  const cv=(v,c,t)=>marking()&&c?{v:[v,symbol('print',c),o.limit&&t?'('+t+')':''].filter(x=>x!=='').join(' '),c}:v;
+  patients.forEach(p=>{const a=marking()&&o.list?abnList(p):[];P.append(el('section',{},el('h2',{},'Nerve conduction study: '+p.sid+(p.verified?'':' (NOT YET CHECKED)')),el('p',{},'Confidential research data'+(marking()?'.  '+legend('print'):'')),
+    table([['Field','Value'],...PF.filter(([k])=>k!=='raw'&&k!=='sid'&&p[k]).map(([k,n])=>[n,p[k]])]),el('br'),
+    ...(a.length?[el('h3',{},'Abnormal results ('+a.length+')'),table([ABN,...a])]:[]),
+    ...types(p.rows).map(type=>el('div',{},el('h3',{},type+' nerve conduction'),table([['Nerve','Muscle','Site',...heads(type)],...p.rows.filter(r=>r.type===type).map(r=>[r.nerve+'.'+r.side,r.muscle,r.site,...K.map(k=>cv(r[k],flagRow(r,k),lim(r,k)))])]))),
+    ...(p.fw.length?[el('h3',{},'F-wave'),table([['Nerve','M-latency (ms)','F-latency (ms)'],...p.fw.map(f=>[f.nerve+'.'+f.side,f.m,cv(f.f,flagF(f),flim(f))])])]:[]),...(hasMnsi(p)?[el('h3',{},'MNSI'),table([['Item','Result'],...mnsiRows(p,$('#anon').checked)])]:[])));});
+}
+const okExport=(list=patients)=>{if(!list.length){alert('Add a file first.');return false;}const n=list.filter(p=>!p.verified).length;return !n||confirm(n+' record(s) not yet checked. Export anyway?');};
+const today=()=>new Date().toLocaleDateString('en-CA');
+$('#bs').onclick=()=>{localStorage.setItem('ncs-backup',String(Date.now()));download(new Blob([JSON.stringify({patients,fields:FIELDS,cut:CUT})],{type:'application/json'}),'NCS_saved_work_'+today()+'.json');unsaved=false;};
+$('#op').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openExisting(f);};
+$('#bv').onclick=()=>exportDialog();
+$('#nw').onclick=()=>{view='records';newPatient();current=patients.length-1;tab='details';dirty();render();};
+$('#help').onclick=()=>$('#dlg').showModal();
+let busy=false;
+async function addFiles(list){
+  if(busy)return;busy=true;inbox=[];const failed=[];$('#st').className='busy';
+  for(const f of [...list]){try{if(/\.docx$/i.test(f.name))await readDocx(f);else if(/\.pdf$/i.test(f.name))await readPdf(f);else {const c=await cropDialog(await loadImg(URL.createObjectURL(f)),f.name);if(c)await readImage(c,f.name);}}
+    catch(x){console.error(x);failed.push(f.name);}}
+  const got=inbox;inbox=null;
+  busy=false;$('#st').className='';say(failed.length?'Could not read: '+failed.join(', ')+'. Open the app once with internet so it can finish saving for offline use, or use "+ Blank record" and type the values.':'Done. Choose what to add, then check every value against the picture.');
+  reviewIncoming(got,'New data read');
+}
+for(const id of ['#up','#cam'])$(id).onchange=e=>{addFiles(e.target.files);e.target.value='';};
+document.ondragover=e=>{e.preventDefault();$('.drop')?.classList.add('over');};document.ondrop=e=>{e.preventDefault();addFiles(e.dataTransfer.files);};
+window.onbeforeunload=()=>{if(pending||saving){flush();return true;}};
+if('serviceWorker' in navigator&&isSecureContext){navigator.serviceWorker.register('sw.js');navigator.serviceWorker.ready.then(()=>$('#off').textContent='Offline use: ready');}
+// nerve heading, tolerating the usual misreadings ("UInar", "TibiaLR", "SuraLR")
+function nerveHead(t){const m=t.match(/(Superficial\s*peroneal|Med[il1I]an|U[lI1t|]nar|Peroneal|Tib[il1I]a|Sura)[lL1I|.,:;'_\s-]{0,4}?([RL])(?![A-Za-z]).{0,8}$/);
+  if(!m||m.index>8)return null;const n=m[1][0]==='U'?'Ulnar':m[1][0]==='M'?'Median':m[1][0]==='T'?'Tibial':m[1][0]==='P'?'Peroneal':m[1].startsWith('Sura')?'Sural':'Superficial peroneal';return[n,m[2]];}
+// ---- read ruled tables one box at a time
+function findCells(c){
+  const{b,W,H}=c,line=new Uint8Array(W*H),NH=Math.round(W*0.022),NV=Math.round(H*0.012);
+  for(let y=0;y<H;y++){let s=0;for(let x=0;x<=W;x++){if(x<W&&b[y*W+x])continue;if(x-s>NH)for(let k=s;k<x;k++)for(let q=-1;q<=1;q++)if(y+q>=0&&y+q<H)line[(y+q)*W+k]=1;s=x+1;}}
+  for(let x=0;x<W;x++){let s=0;for(let y=0;y<=H;y++){if(y<H&&b[y*W+x])continue;if(y-s>NV)for(let k=s;k<y;k++)for(let q=-2;q<=2;q++)if(x+q>=0&&x+q<W)line[k*W+x+q]=1;s=y+1;}}
+  const seen=new Uint8Array(W*H),st=new Int32Array(W*H),cells=[];
+  for(let i=0;i<W*H;i++){if(line[i]||seen[i])continue;let n=0,area=0,x0=W,y0=H,x1=0,y1=0;st[n++]=i;seen[i]=1;
+    while(n){const p=st[--n],x=p%W,y=(p-x)/W;area++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      for(const q of[x>0?p-1:-1,x<W-1?p+1:-1,p-W,p+W])if(q>=0&&q<W*H&&!line[q]&&!seen[q]){seen[q]=1;st[n++]=q;}}
+    const w=x1-x0+1,h=y1-y0+1;if(w>W*0.025&&w<W*0.35&&h>H*0.007&&h<H*0.07&&area>0.6*w*h)cells.push({x:x0,y:y0,w,h,cy:(y0+y1)/2});}
+  return cells;
+}
+function tableRows(cells,W){
+  cells.sort((a,b)=>a.x-b.x);const used=new Set(),rows=[];
+  for(const c of cells){if(used.has(c))continue;const row=[c];used.add(c);
+    for(;;){const last=row[row.length-1];const next=cells.filter(d=>!used.has(d)&&Math.abs(d.x-(last.x+last.w))<W*0.014&&Math.abs(d.cy-last.cy)<0.6*Math.min(d.h,last.h))
+        .sort((a,b)=>Math.abs(a.cy-last.cy)-Math.abs(b.cy-last.cy))[0];
+      if(!next)break;row.push(next);used.add(next);}
+    if(row.length===7||row.length===8||row.length===3)rows.push(row);}
+  return rows;
+}
+// crop one box from the cleaned page, without its borders, enlarged, on white
+function cellImage(page,c){
+  const pad=3,w=c.w-2*pad,h=c.h-2*pad,s=Math.max(1,110/h),m=24;
+  const o=document.createElement('canvas');o.width=w*s+2*m;o.height=h*s+2*m;const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);
+  x.drawImage(page,c.x+pad,c.y+pad,w,h,m,m,w*s,h*s);return o;
+}
+// value columns: index in the row -> unit printed in that column
+const COLS={8:{1:'ms',2:'ms',3:'uV',5:'ms',6:'mm',7:'m/s'},7:{1:'ms',2:'mV',4:'ms',5:'mm',6:'m/s'}};
+function cellValue(text){
+  const t=text.replace(/\s+/g,'').replace(/,/g,'.').replace(/^[^\dA-Za-zµμ]+|[^\dA-Za-z\/]+$/g,'');
+  const m=t.match(/^(\d+(?:\.\d+)?)([^\d]{0,4})$/);
+  if(m)return{n:m[1],hadUnit:/[A-Za-z]/.test(m[2])};
+  if(/^(ms|mm|m\/?s|mis|[a-zµμ]{0,2}v)$/i.test(t))return{n:'',hadUnit:true};
+  return{n:t?'?':'',hadUnit:/(ms|mm|v|\/s)$/i.test(t)};
+}
+const readBox=(img,psm)=>ocr(img,psm).catch(x=>{console.error(x);return[];});
+async function readCells(page,pageWords){
+  const rows=tableRows(findCells(page),page.width);let words=pageWords.slice();
+  for(const row of rows){
+    if(row.length===3){const t=[];for(const c of row)t.push((await readBox(cellImage(page,c),'7')).map(w=>w.text).join(' ').trim());
+      const h=nerveHead(t[0]);if(h&&/^\d+\.\d$/.test(t[1])&&/^\d+\.\d$/.test(t[2])){words=words.filter(w=>!row.some(c=>{const x=(w.bbox.x0+w.bbox.x1)/2,y=(w.bbox.y0+w.bbox.y1)/2;return x>c.x&&x<c.x+c.w&&y>c.y&&y<c.y+c.h;}));
+        [h[0]+'.'+h[1],t[1],t[2]].forEach((v,i)=>words.push({text:v,confidence:90,bbox:{x0:row[i].x+4,x1:row[i].x+row[i].w-4,y0:row[i].cy-10,y1:row[i].cy+10}}));}continue;}
+    const cols=COLS[row.length],got=[],text=[];
+    for(let i=0;i<row.length;i++){const c=row[i],found=await readBox(cellImage(page,c),cols[i]?'7':'6');text.push({c,found,i});}
+    // a real result row has units in most value boxes; anything else is left to the page reading
+    let units=0;for(const{found,i}of text)if(cols[i]){const v=cellValue(found.map(w=>w.text).join(''));if(v.hadUnit)units++;got[i]={...v,conf:found.length?Math.min(...found.map(w=>w.confidence)):99};}
+    if(units<2)continue;
+    const inside=(w,c)=>{const x=(w.bbox.x0+w.bbox.x1)/2,y=(w.bbox.y0+w.bbox.y1)/2;return x>c.x&&x<c.x+c.w&&y>c.y&&y<c.y+c.h;};
+    words=words.filter(w=>!row.some(c=>inside(w,c)));
+    const y=row.reduce((n,c)=>n+c.cy,0)/row.length;
+    for(const{c,found,i}of text){const put=(t,conf,k=0,n=1)=>words.push({text:t,confidence:conf,bbox:{x0:c.x+c.w*k/n+4,x1:c.x+c.w*(k+1)/n-4,y0:y-10,y1:y+10}});
+      if(cols[i]){const u=cols[i]==='m/s'?'m/s':cols[i];put(got[i].n+u,got[i].conf);}
+      else{const t=found.map(w=>w.text).join(' ').trim();if(t)put(t.replace(/\s+/g,' '),90);}}
+  }
+  return words;
+}
+// ---- reference values and abnormal flags
+const OPS=[['range','Normal from – to'],['min','Normal if ≥'],['max','Normal if ≤'],['gt','Normal if >'],['lt','Normal if <'],['eq','Normal if exactly']];
+const PN={onset:'Onset latency (ms)',lat:'Latency / peak (ms)',amp:'Amplitude (sensory µV, motor mV)',diff:'Latency difference (ms)',dist:'Distance (mm)',cv:'Conduction velocity (m/s)',f:'F-latency (ms)',m:'M-latency (ms)'};
+function defaultRefs(){const o=[],add=(type,nerve,muscle,site,param)=>o.push({type,nerve,muscle,site,param,op:'range',a:'',b:''});
+  for(const n of['Median','Ulnar','Superficial peroneal','Sural'])for(const p of['onset','lat','amp','cv'])add('Sensory',n,'',SITES[n][0],p);
+  for(const[m,n]of[['APB','Median'],['ADM','Ulnar'],['EDB','Peroneal'],['TA','Peroneal'],['AH','Tibial']]){MOTOR[m].forEach((s,i)=>{if(i===0)add('Motor',n,m,s,'lat');add('Motor',n,m,s,'amp');if(i>0)add('Motor',n,m,s,'cv');});}
+  for(const n of['Median','Ulnar','Peroneal','Tibial'])add('F-wave',n,'','','f');
+  return o;}
+const readPref=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}};
+let refs=readPref('ncs-ref',null)||defaultRefs();
+const saveRefs=()=>localStorage.setItem('ncs-ref',JSON.stringify(refs));
+const low=s=>String(s??'').trim().toLowerCase();
+// returns 'H' (above), 'L' (below), 'X' (differs from exact value) or ''
+function ruleFor(type,nerve,muscle,site,param){
+  const fit=x=>low(x.type)===low(type)&&x.param===param&&['nerve','muscle','site'].every(k=>!x[k]||low(x[k])===low({nerve,muscle,site}[k]));
+  const x=refs.filter(x=>fit(x)&&x.a!==''&&(x.op!=='range'||x.b!=='')).sort((p,q)=>[q.nerve,q.muscle,q.site].filter(Boolean).length-[p.nerve,p.muscle,p.site].filter(Boolean).length)[0];return x;}
+function limitText(type,nerve,muscle,site,param){const x=ruleFor(type,nerve,muscle,site,param);if(!x)return'';return x.op==='range'?x.a+' to '+x.b:({min:'>= ',gt:'> ',max:'<= ',lt:'< ',eq:'= '})[x.op]+x.a;}
+function abnList(p){const o=[];p.rows.forEach(r=>K.forEach(k=>{const c=flagRow(r,k);if(c)o.push([r.type,r.nerve+'.'+r.side,r.muscle,r.site,PN[k].split(' (')[0],r[k],unit(r.type,k),WORD[c].slice(2),limitText(r.type,r.nerve,r.muscle,r.site,k)]);}));
+  p.fw.forEach(f=>{const c=flagF(f);if(c)o.push(['F-wave',f.nerve+'.'+f.side,'','','F-latency',f.f,'ms',WORD[c].slice(2),limitText('F-wave',f.nerve,'','','f')]);});return o;}
+const ABN=['Type','Nerve','Muscle','Site','Measure','Value','Unit','Result','Normal limit'];
+function judge(type,nerve,muscle,site,param,value){
+  const v=String(value??'').trim();if(v===''||isNaN(+v)||(param!=='amp'&&+v===0))return'';
+  const x=ruleFor(type,nerve,muscle,site,param);
+  if(!x)return'';const n=+v,a=+x.a,b=+x.b;if(isNaN(a)||(x.op==='range'&&(isNaN(b)||a>b)))return'';
+  switch(x.op){case'range':return n<a?'L':n>b?'H':'';case'min':return n<a?'L':'';case'gt':return n<=a?'L':'';case'max':return n>a?'H':'';case'lt':return n>=a?'H':'';case'eq':return n===a?'':'X';}return'';}
+const flagRow=(r,k)=>judge(r.type,r.nerve,r.muscle,r.site,k,r[k]);
+const flagF=f=>judge('F-wave',f.nerve,'','','f',f.f);
+const abnormal=p=>p.rows.reduce((n,r)=>n+K.filter(k=>flagRow(r,k)).length,0)+p.fw.filter(flagF).length;
+const WORD={H:'▲ High',L:'▼ Low',X:'≠ Differs'};
+const SYM={triword:['Triangle and word',{H:'▲ High',L:'▼ Low',X:'◆ Differs'}],arrow:['Arrows ↑ ↓ ≠',{H:'↑',L:'↓',X:'≠'}],tri:['Triangles ▲ ▼ ◆',{H:'▲',L:'▼',X:'◆'}],letter:['Letters H L X',{H:'H',L:'L',X:'X'}],arrowletter:['Arrow and letter ↑H ↓L',{H:'↑H',L:'↓L',X:'≠X'}],word:['Words High / Low',{H:'High',L:'Low',X:'Differs'}],custom:['My own text',null],none:['No symbol',{H:'',L:'',X:''}]};
+const LOOK={colour:'Colour fill',bw:'Black and white box',plain:'Bold only, no fill'};
+const HUE={orange:['Orange','FBE9DC','8A3D0C'],blue:['Blue','E4EDF9','1C4A80'],red:['Red','FBE3E3','9B1C1C'],purple:['Purple','EFE7F8','553084'],green:['Green','E3F2E6','1E5E2E'],grey:['Grey','E8EAEC','333D47']};
+const OUT={screen:'On screen (phone or computer)',xlsx:'Excel file',pdf:'PDF file',print:'Printed hard copy'};
+const defaults=()=>({cond:{H:{hue:'orange',own:'HIGH'},L:{hue:'blue',own:'LOW'},X:{hue:'purple',own:'DIFF'}},out:{screen:{sym:'triword',look:'colour',limit:false,list:true},xlsx:{sym:'letter',look:'colour',limit:false,list:true},pdf:{sym:'arrow',look:'colour',limit:false,list:true},print:{sym:'arrowletter',look:'bw',limit:false,list:true}}});
+let FMT=(()=>{const d=defaults();try{const s=JSON.parse(localStorage.getItem('ncs-fmt'));for(const c in d.cond)Object.assign(d.cond[c],s.cond[c]);for(const o in d.out)Object.assign(d.out[o],s.out[o]);}catch{}
+  for(const c in d.cond)if(!HUE[d.cond[c].hue])d.cond[c].hue=defaults().cond[c].hue;for(const o in d.out){if(!SYM[d.out[o].sym])d.out[o].sym='letter';if(!LOOK[d.out[o].look])d.out[o].look='colour';}return d;})();
+const saveFmt=()=>{try{localStorage.setItem('ncs-fmt',JSON.stringify(FMT));}catch{}};
+const symbol=(out,c)=>{const m=SYM[FMT.out[out].sym][1];return m?m[c]:String(FMT.cond[c].own||'').replace(/["\\]/g,'').slice(0,8);};
+const hue=c=>HUE[FMT.cond[c].hue];
+const unit=(type,k)=>k==='amp'?(type==='Motor'?'mV':'µV'):k==='dist'?'mm':k==='cv'?'m/s':'ms';
+const heads=type=>['Onset (ms)',type==='Motor'?'Latency (ms)':'Peak latency (ms)','Amplitude ('+unit(type,'amp')+')','Difference (ms)','Distance (mm)','Velocity (m/s)'];
+const types=rows=>[...new Set(rows.map(r=>r.type))].sort((a,b)=>(a==='Motor')-(b==='Motor'));
+function fmtView(){
+  const choose=(obj,key,opts,label)=>{const s=el('select',{ariaLabel:label},...opts.map(([v,t])=>el('option',{value:v,selected:obj[key]===v},t)));s.onchange=()=>{obj[key]=s.value;saveFmt();render();};return el('label',{},label,s);};
+  const tick=(obj,key,label)=>{const i=el('input',{type:'checkbox',checked:obj[key]});i.onchange=()=>{obj[key]=i.checked;saveFmt();render();};return el('label',{className:'chk'},i,label);};
+  const sample=(out,c)=>{const o=FMT.out[out],s=el('span',{className:'smp '+o.look},[c==='H'?'4.6':c==='L'?'41':'2.0',symbol(out,c),o.limit?(c==='H'?'(<= 4.0)':c==='L'?'(>= 45)':'(= 3.0)'):''].filter(Boolean).join(' '));if(o.look==='colour'){s.style.background='#'+hue(c)[1];s.style.color='#'+hue(c)[2];}return s;};
+  const outs=Object.entries(OUT).map(([k,n])=>el('section',{},el('h3',{},n),
+    choose(FMT.out[k],'sym',Object.entries(SYM).map(([v,a])=>[v,a[0]]),'Symbol'),choose(FMT.out[k],'look',Object.entries(LOOK),'Style'),
+    tick(FMT.out[k],'limit','Show normal limit'),tick(FMT.out[k],'list','Include abnormal list'),el('div',{className:'smps'},sample(k,'H'),sample(k,'L'),sample(k,'X'))));
+  const conds=[['H','High (above normal)'],['L','Low (below normal)'],['X','Differs from exact value']].map(([c,n])=>{const own=el('input',{value:FMT.cond[c].own,maxLength:8,ariaLabel:'My own text'});own.onchange=()=>{FMT.cond[c].own=own.value.trim();saveFmt();render();};
+    return el('section',{},el('h3',{},n),choose(FMT.cond[c],'hue',Object.entries(HUE).map(([v,a])=>[v,a[0]]),'Colour'),el('label',{},'My own text',own));});
+  const btn=(t,f,g)=>el('button',{className:'btn'+(g?' g':''),textContent:t,onclick:f});
+  $('#main').append(el('div',{className:'card all'},el('h2',{},'Flag symbols and display settings'),
+    el('p',{},'Choose how abnormal values look in each place. Changes are saved on this device. Downloads and printouts are marked only while "Mark abnormal values in downloads" is ticked.'),
+    el('div',{className:'actions two-b'},btn('‹ Back to records',()=>{view='records';render();},1),btn('Restore defaults',()=>{if(confirm('Restore the default flag settings?')){FMT=defaults();saveFmt();render();}},1)),
+    el('h4',{},'Where it is shown'),el('div',{className:'quad'},...outs),el('h4',{},'Conditions'),el('div',{className:'trio'},...conds)));
+}
+function mark(td,code,lim){td.classList.remove('flag','colour','bw','plain');td.querySelector('.fl')?.remove();if(!code)return;
+  const o=FMT.out.screen;if(o.look==='colour'){td.style.setProperty('--fb','#'+hue(code)[1]);td.style.setProperty('--ff','#'+hue(code)[2]);}td.classList.add('flag',o.look);
+  const t=[symbol('screen',code),o.limit&&lim?'('+lim+')':''].filter(Boolean).join(' ');if(t)td.append(el('span',{className:'fl'},t));}
+const lim=(r,k)=>limitText(r.type,r.nerve,r.muscle,r.site,k),flim=f=>limitText('F-wave',f.nerve,'','','f');
+const marking=()=>$('#mk').checked;
+function refView(){
+  const tb=el('table');tb.append(el('tr',{},...['Study type','Nerve','Muscle','Site','Measure','Rule','Value (or from)','To',''].map(t=>el('th',{},t))));
+  refs.forEach((x,i)=>{
+    const txt=(k,cls)=>{const n=el('input',{value:x[k],ariaLabel:k});n.oninput=()=>{x[k]=n.value.trim();saveRefs();};return el('td',{className:cls||''},n);};
+    const pick=(k,opts)=>{const s=el('select',{ariaLabel:k},...opts.map(([v,t])=>el('option',{value:v,selected:x[k]===v},t)));s.onchange=()=>{x[k]=s.value;saveRefs();if(k==='op')to.firstChild.disabled=x.op!=='range';};return el('td',{},s);};
+    const to=txt('b');to.firstChild.disabled=x.op!=='range';to.firstChild.inputMode='decimal';const from=txt('a');from.firstChild.inputMode='decimal';
+    tb.append(el('tr',{},pick('type',[['Sensory','Sensory'],['Motor','Motor'],['F-wave','F-wave']]),txt('nerve','nerve'),txt('muscle'),txt('site','site'),pick('param',Object.entries(PN)),pick('op',OPS),from,to,
+      el('td',{},el('button',{className:'tab',title:'Delete rule',textContent:'✕',onclick:()=>{refs.splice(i,1);saveRefs();render();}}))));});
+  const btn=(t,f,g)=>el('button',{className:'btn'+(g?' g':''),textContent:t,onclick:f});
+  const file=el('input',{type:'file',accept:'.json',hidden:true});
+  file.onchange=async()=>{try{const d=JSON.parse(await file.files[0].text());if(!Array.isArray(d.references))throw 0;
+      if(!confirm('Replace the reference values on this device?'))return;refs=d.references;saveRefs();render();}catch{alert('That is not a reference values file.');}};
+  $('#main').append(el('div',{className:'card all'},el('h2',{},'Reference values'),
+    el('p',{},'Enter your laboratory’s normal limits. Blank rules are ignored. A blank nerve, muscle or site means "any". The same rules apply to both sides.'),
+    el('div',{className:'actions four'},btn('‹ Back to records',()=>{view='records';render();},1),
+      btn('+ Add rule',()=>{refs.push({type:'Motor',nerve:'',muscle:'',site:'',param:'lat',op:'max',a:'',b:''});saveRefs();render();}),
+      btn('Save reference file',()=>download(new Blob([JSON.stringify({references:refs})],{type:'application/json'}),'NCS_reference_values.json'),1),
+      btn('Load reference file',()=>file.click(),1)),file,el('div',{className:'sc'},tb)));
+}
+// ---- choose what happens to newly read data
+let inbox=null,view='records',sheetTab='p';
+const bucket=()=>inbox||patients;
+const nextSid=()=>'NCS'+String(Math.max(0,...patients.map(q=>+q.sid.replace(/\D/g,'')||0))+1).padStart(3,'0');
+const examDay=p=>{const s=String(p.exam||'').trim().split(/\s+/)[0];if(!s)return'';const M='janfebmaraprmayjunjulaugsepoctnovdec';
+  let m=s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d\d)$/);if(m)return +m[1]+'/'+(M.indexOf(m[2].toLowerCase())/3+1)+'/20'+m[3];
+  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?+m[1]+'/'+ +m[2]+'/'+m[3]:s;};
+const same=(x,y)=>x===y||(x!==''&&y!==''&&+x===+y);
+function mergeInto(q,p){
+  mergeExtra(q,p);
+  for(const[k]of PF){if(k==='sid')continue;if(k==='raw'){if(p.raw&&!q.raw.includes(p.raw))q.raw+=(q.raw?'\n---\n':'')+p.raw;}else if(!q[k])q[k]=p[k];
+    else if(p[k]&&p[k]!==q[k]&&!LONGF.has(k))q.notes=[...(q.notes||[]),'New file has a different '+k+': '+p[k]];}
+  for(const r of p.rows){const o=q.rows.find(o=>['type','nerve','side','muscle','site'].every(k=>o[k]===r[k]));
+    if(!o){q.rows.push(r);continue;}
+    for(const k of K){if(r[k]==='')continue;if(o[k]==='')o[k]=r[k];else if(!same(o[k],r[k]))o.flag.push(k+' in new file is '+r[k]+' (kept '+o[k]+')');}}
+  for(const f of p.fw){const o=q.fw.find(o=>o.nerve===f.nerve&&o.side===f.side);if(!o)q.fw.push(f);else if(!same(o.m,f.m)||!same(o.f,f.f))q.notes=[...(q.notes||[]),'New file has different F-wave values for '+f.nerve+' '+f.side+': '+f.m+' / '+f.f];}
+  q.images.push(...p.images);q.verified=false;
+}
+// ---- information fields chosen by the user (kept in the same field list, so screens and exports include them)
+const SECS=['Demographics','Visit and referral','History','Findings','Lab results','Other information'];
+const SECMAP={Demographics:'name rn ic dob_report dob_form sex_report age_form ethnic address','Visit and referral':'case ward exam reporting reqdate requester refer examiner reporter nerves_req',History:'hist_report hist_form susp',Findings:'interp concl other'};
+const secOf=k=>FIELDS.find(f=>f.k===k)?.sec||SECS.find(n=>(SECMAP[n]||'').split(' ').includes(k))||'Other information';
+let FIELDS=(()=>{try{return JSON.parse(localStorage.getItem('ncs-fields'))||[];}catch{return[];}})();
+const fieldLabel=f=>f.name+(f.unit?' ('+f.unit+')':'');
+function useField(f){const row=PF.find(a=>a[0]===f.k);if(row)row[1]=fieldLabel(f);else PF.splice(PF.length-1,0,[f.k,fieldLabel(f)]);f.priv?DROP.add(f.k):DROP.delete(f.k);}
+const saveFields=()=>localStorage.setItem('ncs-fields',JSON.stringify(FIELDS));
+const fill=()=>patients.forEach(p=>PF.forEach(([k])=>p[k]??=''));
+function recoverFields(list){for(const p of list)for(const k in p)if(k.startsWith('x_')&&!FIELDS.some(f=>f.k===k)){const f={k,name:k.slice(2),unit:'',type:'Text',sec:'Other information',priv:true};FIELDS.push(f);useField(f);}saveFields();}
+function fieldInput(p,k){
+  const f=FIELDS.find(f=>f.k===k),v=p[k]??'';let i;
+  if(f?.series)return readings(p,f);
+  if(f?.type==='Choice list'||f?.type==='Yes/No'){const o=['',...(f.type==='Yes/No'?['Yes','No']:f.choices)];if(!o.includes(v))o.push(v);i=el('select',{},...o.map(c=>el('option',{value:c,selected:c===v},c||'Not set')));}
+  else if(LONGF.has(k)||f?.type==='Long text')i=el('textarea',{rows:3,value:v});
+  else{i=el('input',{type:f?.type==='Date'?'date':'text',value:v});if(f?.type==='Number')i.inputMode='decimal';}
+  const note=el('small'),chk=()=>note.textContent=[f?.required&&!p[k]?'Required':outside(f,p[k]??''),f?.help].filter(Boolean).join('. ');chk();
+  i.oninput=()=>{p[k]=i.value;p.verified=false;dirty();chk();};
+  return el('div',{className:LONGF.has(k)?'w':''},el('label',{},PF.find(a=>a[0]===k)[1],i),note);
+}
+function detailsForm(p){
+  const save=el('button',{className:'btn g',textContent:'Save'}),add=el('button',{className:'btn g',textContent:'Add or edit fields',onclick:()=>fieldsDialog()});
+  save.onclick=async()=>{dirty();await flush();save.textContent=pending?'Not saved':'Saved';};
+  const snap=JSON.stringify(p),undo=el('button',{className:'btn g',textContent:'Undo changes',onclick:()=>{Object.assign(p,JSON.parse(snap));dirty();render();}});
+  return el('div',{},el('div',{className:'dbtn'},add,save),undo,...[...new Set([...SECS,...FIELDS.map(f=>f.sec)])].map(sec=>{const ks=PF.map(a=>a[0]).filter(k=>k!=='raw'&&k!=='sid'&&secOf(k)===sec);
+    return ks.length?el('div',{},el('h4',{},sec),el('div',{className:'f'},...ks.map(k=>fieldInput(p,k)))):'';}),el('div',{className:'f'},fieldInput(p,'sid')));
+}
+function fieldsDialog(edit){
+  const D=$('#flds'),name=el('input',{value:edit?.name||''}),unit=el('input',{value:edit?.unit||'',placeholder:'e.g. %, kg, years'}),ch=el('input',{value:edit?.choices?.join(', ')||'',placeholder:'e.g. Yes, No'});
+  const pick=(list,v)=>el('select',{},...list.map(x=>el('option',{value:x,selected:x===v},x)));
+  const txt=(v,ph)=>el('input',{value:v??'',placeholder:ph||''}),lo=txt(edit?.lo),hi=txt(edit?.hi),help=txt(edit?.help),req=el('input',{type:'checkbox',checked:!!edit?.required}),ser=el('input',{type:'checkbox',checked:!!edit?.series}),nsec=txt('','Or type a new section');
+  const type=pick(['Number','Text','Long text','Date','Yes/No','Choice list'],edit?.type||'Number'),sec=pick([...new Set([...SECS,...FIELDS.map(f=>f.sec)])],edit?.sec||'Lab results'),priv=el('input',{type:'checkbox',checked:!!edit?.priv});
+  const lab=(t,i)=>el('label',{},t,i),chl=lab('Choices, separated by commas',ch);
+  (type.onchange=()=>{chl.hidden=type.value!=='Choice list';})();
+  const done=()=>{saveFields();fill();render();};
+  const put=(f)=>{if(!f.name){alert('Type a name.');return;}if(PF.some(([k,n])=>k!==f.k&&n.toLowerCase()===fieldLabel(f).toLowerCase())){alert('That field already exists.');return;}
+    const i=FIELDS.findIndex(o=>o.k===f.k);if(i<0)FIELDS.push(f);else FIELDS[i]=f;useField(f);done();fieldsDialog();};
+  const make=(n,u,t,s,c,pv)=>({k:edit?.k||(FIELDS.some(f=>f.k==='x_'+n)?'x_'+n+'_'+Date.now():'x_'+n),lo:lo.value.trim(),hi:hi.value.trim(),help:help.value.trim(),required:req.checked,series:ser.checked,name:n,unit:u,type:t,sec:nsec.value.trim()||s,choices:c,priv:pv});
+  const quick=[['HbA1c','%','Number','Lab results'],['Fasting glucose','mmol/L','Number','Lab results'],['Height','cm','Number','Demographics'],['Weight','kg','Number','Demographics'],['Diabetes duration','years','Number','History'],['Hypertension','','Choice list','History',['Yes','No']]].filter(q=>!FIELDS.some(f=>f.name===q[0]));
+  D.replaceChildren(el('h2',{},'Patient information fields'),
+    ...FIELDS.map(f=>el('div',{className:'frow'},el('span',{},fieldLabel(f)),el('button',{className:'link',textContent:'↑',ariaLabel:'Move up',onclick:()=>{const i=FIELDS.indexOf(f);if(i){[FIELDS[i-1],FIELDS[i]]=[f,FIELDS[i-1]];FIELDS.forEach(x=>PF.splice(PF.findIndex(a=>a[0]===x.k),1));FIELDS.forEach(useField);done();fieldsDialog();}}}),el('button',{className:'link',textContent:'Edit',onclick:()=>fieldsDialog(f)}),el('button',{className:'link',textContent:'Remove',onclick:()=>{if(!confirm('Remove "'+f.name+'"? It will be hidden and left out of exports.'))return;FIELDS=FIELDS.filter(o=>o!==f);PF.splice(PF.findIndex(a=>a[0]===f.k),1);done();fieldsDialog();}}))),
+    !edit&&quick.length?el('div',{className:'quick'},'Quick add: ',...quick.map(q=>el('button',{className:'btn g',textContent:'+ '+q[0],onclick:()=>put(make(q[0],q[1],q[2],q[3],q[4],false))}))):'',
+    el('h4',{},edit?'Edit field':'New field'),el('div',{className:'f'},lab('Name',name),lab('Type',type),lab('Unit (optional)',unit),lab('Section',sec),lab('New section',nsec),chl,lab('Normal from (number)',lo),lab('Normal to (number)',hi),lab('Help note',help)),
+    el('label',{},req,' Required'),el('label',{},ser,' Keep dated readings (e.g. repeated HbA1c)'),
+    el('label',{className:'ticked'},priv,'Identifier (leave out when identifiers are removed)'),
+    el('div',{className:'dbtn'},el('button',{className:'btn g',textContent:'Close',onclick:()=>D.close()}),el('button',{className:'btn g',textContent:edit?'Save changes':'Add field',onclick:()=>put(make(name.value.trim(),unit.value.trim(),type.value,sec.value,ch.value.split(',').map(x=>x.trim()).filter(Boolean),priv.checked))})));
+  if(!D.open)D.showModal();
+}
+function checker(p){
+  const inp=(o,k,label,after)=>{const i=el(LONGF.has(k)?'textarea':'input',{value:o[k]??'',ariaLabel:label});i.oninput=()=>{o[k]=i.value.trim();after&&after();};return el('label',{},label,i);};
+  const block=(title,...f)=>el('fieldset',{},el('legend',{},title),...f);
+  return el('div',{className:'chkbox'},
+    ...p.images.map((src,n)=>{const im=el('img',{src,alt:'Page '+(n+1)});im.onclick=()=>im.classList.toggle('big');return el('div',{className:'pic'},im);}),
+    el('details',{},el('summary',{},'Patient details'),block('As read',...PF.filter(([k])=>k!=='sid'&&k!=='raw').map(([k,n])=>inp(p,k,n)))),
+    ...p.rows.map(r=>{const warn=el('p',{className:'err'}),show=()=>warn.textContent=flags(r).join('; ');show();
+      return el('fieldset',{},el('legend',{},r.type+': '+r.nerve+' '+r.side+', '+r.site),...K.map((k,j)=>inp(r,k,heads(r.type)[j],()=>{r.flag=r.flag.filter(f=>!f.startsWith(k+' '));show();})),warn);}),
+    ...p.fw.map(f=>block('F-wave: '+f.nerve+' '+f.side,inp(f,'m','M-latency (ms)'),inp(f,'f','F-latency (ms)'))));
+}
+function reviewIncoming(incoming,title){
+  if(!incoming.length)return;
+  const chk=title==='New data read'&&$('#chk').checked,done=[];
+  const D=$('#inc');D.classList.toggle('wide',chk);D.oncancel=chk?e=>e.preventDefault():null;D.replaceChildren(el('h2',{},title),el('p',{},'Nothing has been added yet. Choose what to do with each record.'));
+  const picks=incoming.map(p=>{
+    const s=el('select',{},el('option',{value:'new'},'Add as a new record'),...patients.map((q,i)=>el('option',{value:'m'+i},'Add into '+q.sid+' '+q.name)),...patients.map((q,i)=>el('option',{value:'r'+i},'Replace '+q.sid+' '+q.name)),el('option',{value:'skip'},'Do not add'));
+    const i=p.rn?patients.findIndex(q=>q.rn===p.rn&&(!examDay(p)||!examDay(q)||examDay(p)===examDay(q))):-1;
+    const j=i>=0?i:p.name?patients.findIndex(q=>q.sid===p.sid&&q.name===p.name&&(!p.rn||!q.rn)):-1;
+    if(j>=0)s.value='m'+j;
+    const hint=i>=0?'Same RN number as an existing record.':p.rn&&patients.some(q=>q.rn===p.rn)?'Same RN but a different exam date, so set to new.':'';
+    D.append(el('div',{className:'alert'},el('b',{},(p.name||'(no name)')+'  RN '+(p.rn||'?')),el('div',{},p.rows.length+' result rows, '+p.fw.length+' F-wave rows'+(p.mnsi&&(hasQ(p)||hasE(p))?', with MNSI':'')+'. '+hint),s));
+    if(chk){const c=el('input',{type:'checkbox'});done.push(c);D.append(checker(p),el('label',{className:'ticked'},c,'I have checked these values'));}
+    return s;});
+  const ok=el('button',{className:'btn',textContent:'Confirm'}),no=el('button',{className:'btn g',textContent:'Add nothing'});
+  ok.onclick=()=>{if(chk){if(done.some((c,n)=>!c.checked&&picks[n].value!=='skip')){alert('Tick "I have checked these values" for each record you are adding.');return;}incoming.forEach(p=>p.verified=true);}
+    const before=patients.slice(),gone=new Set();
+    incoming.forEach((p,n)=>{const v=picks[n].value;if(v==='skip')return;
+      if(v==='new'){if(!p.sid||patients.some(q=>q.sid===p.sid))p.sid=nextSid();patients.push(p);}
+      else{const q=before[+v.slice(1)];if(v[0]==='r'&&!gone.has(q)){p.sid=q.sid;p.verified=chk;patients[patients.indexOf(q)]=p;before[+v.slice(1)]=p;gone.add(p);}else mergeInto(q,p);}
+      current=patients.indexOf(v==='new'?p:before[+v.slice(1)]);dirty();});
+    D.close();render();};
+  no.onclick=()=>{if(!chk||confirm('Discard what was read?'))D.close();};
+  D.append(el('div',{className:'dbtn'},no,ok));D.showModal();
+}
+// ---- open an existing Excel export or saved work
+async function readXlsx(file){
+  const z=await unzip(file),xml=async n=>new DOMParser().parseFromString(await(await z[n]()).text(),'application/xml');
+  const all=(n,t)=>[...n.getElementsByTagName('*')].filter(e=>e.localName===t),txt=n=>all(n,'t').map(t=>t.textContent).join('');
+  const ss=z['xl/sharedStrings.xml']?all(await xml('xl/sharedStrings.xml'),'si').map(txt):[];
+  const rel={};for(const r of all(await xml('xl/_rels/workbook.xml.rels'),'Relationship'))rel[r.getAttribute('Id')]=r.getAttribute('Target').replace(/^\/?(xl\/)?/,'xl/');
+  const out={};
+  for(const s of all(await xml('xl/workbook.xml'),'sheet')){const rows=[];
+    for(const row of all(await xml(rel[s.getAttribute('r:id')]),'row')){const a=[];
+      for(const c of all(row,'c')){const col=[...c.getAttribute('r').replace(/\d+/g,'')].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1;const t=c.getAttribute('t'),v=all(c,'v')[0]?.textContent??'';
+        a[col]=t==='s'?ss[+v]:t==='inlineStr'?txt(c):v;}
+      rows.push(a);}
+    const h=rows.shift()||[];out[s.getAttribute('name')]=rows.map(r=>Object.fromEntries(h.map((k,i)=>[k,String(r[i]??'').trim()])));}
+  return out;
+}
+const blank=()=>{const p={rows:[],fw:[],images:[],verified:false};PF.forEach(([k])=>p[k]='');return p;};
+function fromSheets(S){
+  if(!S.Patients||!(S.Long||S.MNSI||S.Readings))throw new Error('not an NCS Extractor Excel file');
+  const by={},get=id=>by[id]||(by[id]=Object.assign(blank(),{sid:id}));
+  const tidy=s=>/^-?\d+\.\d{6,}$/.test(s)?String(+(+s).toFixed(4)):s;
+  for(const r of S.Patients){if(!r['Study ID'])continue;const p=get(r['Study ID']);PF.forEach(([k,n])=>{if(r[n])p[k]=r[n];});p.verified=r.Checked==='Yes';}
+  const H=['Onset latency (ms)','Latency (ms; sensory: peak)','Amplitude (sensory µV, motor mV)','Latency difference (ms)','Distance (mm)','CV (m/s)'],OLD=['Onset latency ms','Latency ms (sensory: peak)','Amplitude (sensory uV, motor mV)','Latency difference ms','Distance mm','CV m/s'];
+  for(const x of S.Long||[]){if(!x['Study ID'])continue;const r={type:x.Type||'',nerve:x.Nerve||'',side:x.Side||'',muscle:x.Muscle||'',site:x.Site||'',flag:[]};
+    K.forEach((k,i)=>r[k]=tidy(x[H[i]]||x[OLD[i]]||''));const auto=checkRow(r);r.flag=(x['To check']||'').split('; ').filter(f=>f&&!auto.includes(f));get(x['Study ID']).rows.push(r);}
+  for(const f of S['F-waves']||[])if(f['Study ID'])get(f['Study ID']).fw.push({nerve:f.Nerve,side:f.Side,m:tidy(f['M-latency (ms)']||f['M-latency ms']||''),f:tidy(f['F-latency (ms)']||f['F-latency ms']||'')});
+  for(const x of S.MNSI||[]){if(!x['Study ID'])continue;const m=mn(get(x['Study ID']));
+    m.date=x['Assessment date']||'';m.examiner=x.Examiner||'';m.q=m.q.map((_,i)=>x['Q'+(i+1)]||'');
+    for(const[s,n]of SIDES){const f=m[s];for(const[k,t]of EX)if(x[n+' '+t])f[k]=x[n+' '+t];
+      f.signs=SIGNS.filter(g=>(x[n+' signs']||'').split(', ').includes(g));f.n=x[n+' monofilament correct /10']||'';f.spec=x[n+' other']||'';}}
+  return Object.values(by);
+}
+async function openExisting(file){
+  try{let d;
+    if(/\.xlsx$/i.test(file.name))d=fromSheets(await readXlsx(file));
+    else{d=JSON.parse(await file.text());
+      if(d.patients){for(const f of d.fields||[])if(!FIELDS.some(o=>o.k===f.k)){FIELDS.push(f);useField(f);}saveFields();d=d.patients;}if(!Array.isArray(d))throw new Error('not saved work');d=d.map(p=>Object.assign(blank(),p));recoverFields(d);}
+    if(!patients.length){patients=d;current=0;render();say('Opened '+file.name+' ('+d.length+' records).');}
+    else reviewIncoming(d,'Records in '+file.name);
+  }catch(x){console.error(x);alert('Could not open '+file.name+'. Use an Excel file or saved work file made by this app.');}
+}
+// ---- all data, editable, before any output
+function grid(){
+  const M=$('#main');
+  const cell=(obj,key,p,wide)=>{const i=el('input',{value:obj[key]??'',ariaLabel:key});if(wide)i.style.minWidth=wide+'px';
+    i.oninput=()=>{obj[key]=i.value;p.verified=false;if(obj.flag)obj.flag=obj.flag.filter(f=>!f.startsWith(key+' '));dirty();};const td=el('td',{},i),show=()=>{if(obj.type&&K.includes(key))mark(td,flagRow(obj,key),lim(obj,key));else if(key==='f'&&'m' in obj)mark(td,flagF(obj),flim(obj));};show();i.addEventListener('input',show);return td;};
+  let tb=el('table');const parts=[],head=h=>tb.append(el('tr',{},...h.map(x=>el('th',{},x))));
+  if(sheetTab==='p'){const F=PF.filter(([k])=>k!=='raw'&&k!=='sid');head(['Study ID',...F.map(a=>a[1])]);
+    patients.forEach(p=>tb.append(el('tr',{},el('td',{},p.sid),...F.map(([k])=>cell(p,k,p,LONGF.has(k)?260:120)))));}
+  else if(sheetTab==='r'){types(patients.flatMap(p=>p.rows)).forEach(type=>{tb=el('table',{className:'res'});head(['Study ID','Type','Nerve','Side','Muscle','Site',...heads(type),'']);
+    patients.forEach(p=>p.rows.forEach((r,i)=>{if(r.type!==type)return;tb.append(el('tr',{className:flags(r).length?'bad':'',title:flags(r).join('; ')},el('td',{},p.sid),...RK.map(k=>cell(r,k,p,k==='nerve'||k==='site'?125:56)),
+      el('td',{},el('button',{className:'tab',title:'Delete row',textContent:'✕',onclick:()=>{p.rows.splice(i,1);p.verified=false;dirty();render();}}))));}));
+    parts.push(el('h4',{},type+' nerve conduction'),el('div',{className:'sc'},tb));});}
+  else if(sheetTab==='m'){head(['Study ID','Name','Questionnaire /13','Answered /15','Examination /10','']);
+    patients.forEach(p=>{const m=score(p);tb.append(el('tr',{},...[p.sid,p.name,hasQ(p)?m.q:'–',m.nq,m.ne?m.total:'–'].map(v=>el('td',{},String(v))),el('td',{},el('button',{className:'btn g',textContent:'Open MNSI',onclick:()=>{current=patients.indexOf(p);tab='mnsi';view='records';render();}}))));});}
+  else{head(['Study ID','Nerve','Side','M-latency (ms)','F-latency (ms)','']);
+    patients.forEach(p=>p.fw.forEach((f,i)=>tb.append(el('tr',{},el('td',{},p.sid),...['nerve','side','m','f'].map(k=>cell(f,k,p,80)),el('td',{},el('button',{className:'tab',title:'Delete row',textContent:'✕',onclick:()=>{p.fw.splice(i,1);p.verified=false;dirty();render();}}))))));}
+  const btn=(t,f,g)=>el('button',{className:'btn'+(g?' g':''),textContent:t,onclick:f});
+  const n=patients.filter(p=>!p.verified).length;
+  M.append(el('div',{className:'card all'},
+    el('div',{className:'actions'},Object.assign(btn('‹ Back to records',()=>{view='records';render();},1),{className:'btn g wide'}),
+      Object.assign(btn('Download or share…',()=>exportDialog()),{className:'btn wide'})),
+    n?el('div',{className:'alert'},n+' record(s) not yet checked against the originals.'):'',
+    el('div',{className:'tabs'},...[['p','Patients'],['r','Results'],['f','F-waves'],['m','MNSI']].map(([k,t])=>el('button',{className:'tab'+(sheetTab===k?' on':''),textContent:t,onclick:()=>{sheetTab=k;render();}}))),
+    ...(parts.length?parts:[el('div',{className:'sc'},tb)])));
+}
+// ---- PDF file (downloadable and shareable)
+const DROP=new Set(['name','rn','ic','dob_report','dob_form','address','case','raw','hist_report','hist_form','other','susp','interp','concl','requester','refer','examiner','reporter','nerves_req']);
+async function makePdf(o2=everything()){
+  const {PDFDocument,StandardFonts,rgb}=PDFLib,doc=await PDFDocument.create(),font=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
+  // symbols the PDF font lacks are held as stand-in characters and drawn as shapes
+  const STAND={'↑':'«','↓':'»','≠':'¤','▲':'¬','▼':'¶','◆':'¦'},SHAPE={'«':'up','»':'down','¤':'ne','¬':'tu','¶':'td','¦':'dia'};
+  const clean=s=>String(s??'').replace(/[↑↓≠▲▼◆]/g,c=>STAND[c]).replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/μ/g,'µ').replace(/\s+/g,' ').replace(/[^\x20-\x7e\xa0-\xff]/g,'?');
+  let pg,y;const page=()=>{pg=doc.addPage([842,595]);y=565;};
+  const wrap=(s,w,f)=>{const out=[];let line='';for(let word of clean(s).split(' ')){
+      while(f.widthOfTextAtSize(word,8)>w){let n=word.length-1;while(n>1&&f.widthOfTextAtSize(word.slice(0,n),8)>w)n--;if(line){out.push(line);line='';}out.push(word.slice(0,n));word=word.slice(n);}
+      const t=line?line+' '+word:word;if(f.widthOfTextAtSize(t,8)>w){out.push(line);line=word;}else line=t;}out.push(line);return out;};
+  const write=(t,x,y,f,color)=>{for(const part of t.split(/([«»¤¬¶¦])/)){if(!part)continue;const w=f.widthOfTextAtSize(part,8),k=SHAPE[part];
+      if(!k)pg.drawText(part,{x,y,size:8,font:f,color});else{const m=x+1+w/2,L=(a,b,c,d)=>pg.drawLine({start:{x:m+a,y:y+b},end:{x:m+c,y:y+d},thickness:1.1,color}),P=d=>pg.drawSvgPath(d,{x:m,y:y+3,color,borderWidth:0});
+        if(k==='up'){L(0,0,0,6);L(0,6,-2,3.4);L(0,6,2,3.4);}else if(k==='down'){L(0,0,0,6);L(0,0,-2,2.6);L(0,0,2,2.6);}else if(k==='ne'){L(-2.2,2,2.2,2);L(-2.2,4,2.2,4);L(-1.4,0,1.4,6);}
+        else P(k==='tu'?'M 0 -3 L 2.6 2.5 L -2.6 2.5 Z':k==='td'?'M -2.6 -2.5 L 2.6 -2.5 L 0 3 Z':'M 0 -3 L 2.5 0 L 0 3 L -2.5 0 Z');}
+      x+=w+(k?2:0);}};
+  const table=(rows,ws)=>{rows.forEach((r,i)=>{const f=i?font:bold,C=r.map(v=>v&&typeof v==='object'?v.c:''),L=r.map((v,j)=>wrap(C[j]?v.v:v,ws[j]-6,C[j]?bold:f)),n=Math.max(...L.map(l=>l.length));
+    for(let at=0;at<n;){if(y<50)page();const take=Math.min(n-at,Math.max(1,Math.floor((y-35)/10))),h=take*10+4;let x=30;
+      L.forEach((l,j)=>{pg.drawRectangle({x,y:y-h,width:ws[j],height:h,borderWidth:o.look==='bw'&&C[j]?1.6:.5,borderColor:o.look==='bw'&&C[j]?rgb(0,0,0):rgb(.6,.6,.6),color:C[j]?(o.look==='colour'?hex(hue(C[j])[1]):rgb(1,1,1)):i?rgb(1,1,1):rgb(.9,.94,.95)});l.slice(at,at+take).forEach((t,k)=>write(t,x+3,y-10-k*10,C[j]?bold:f,C[j]?(o.look==='colour'?hex(hue(C[j])[2]):rgb(0,0,0)):rgb(.09,.14,.16)));x+=ws[j];});y-=h;at+=take;}});y-=10;};
+  const anon=$('#anon').checked,o=FMT.out.pdf,part={q:o2.q,e:o2.e},hex=c=>rgb(...[0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255));
+  for(const p of pick(o2)){page();pg.drawText(clean((o2.ncs?'Nerve conduction study: ':'MNSI record: ')+p.sid+(p.verified?'':' (NOT YET CHECKED)')),{x:30,y,size:13,font:bold});y-=14;write(clean('Confidential research data'+(o2.ncs&&marking()?'.  Marked against the entered reference values:  '+legend('pdf'):'')),30,y,font,rgb(.09,.14,.16));y-=10;
+    const cv=(v,c,t)=>marking()&&c?{v:[v,symbol('pdf',c),o.limit&&t?'('+t+')':''].filter(x=>x!=='').join(' '),c}:v;
+    table([['Field','Value'],...PF.filter(([k])=>k!=='raw'&&k!=='sid'&&p[k]&&!(anon&&DROP.has(k))&&!(o2.noFields||[]).includes(k)).map(([k,n])=>[n,p[k]])],[150,630]);
+    if(o2.ncs&&marking()&&o.list){const a=abnList(p);if(a.length){if(y<90)page();pg.drawText('Abnormal results ('+a.length+')',{x:30,y:y-4,size:10,font:bold});y-=12;table([ABN,...a],[55,125,55,140,110,55,40,80,120]);}}
+    if(o2.ncs)types(p.rows).forEach(type=>{const keep=(a)=>a.filter((v,i)=>i<3||!(o2.noK||[]).includes(K[i-3]));table([keep([type+' nerve','Muscle','Site',...heads(type)]),...p.rows.filter(r=>r.type===type).map(r=>keep([r.nerve+'.'+r.side,r.muscle,r.site,...K.map(k=>cv(r[k],flagRow(r,k),lim(r,k)))]))],keep([150,60,150,70,70,70,70,70,70]));});
+    if(o2.ncs&&p.fw.length)table([['F-wave nerve','M-latency (ms)','F-latency (ms)'],...p.fw.map(f=>[f.nerve+'.'+f.side,f.m,cv(f.f,flagF(f),flim(f))])],[180,100,100]);
+    if(hasPart(p,part))table([['MNSI item','Result'],...mnsiRows(p,anon,part)],[200,580]);}
+  return new Blob([await doc.save()],{type:'application/pdf'});
+}
+async function output(kind,share,o=everything()){
+  if(!okExport(o.list))return;
+  const some=[o.sens!==false&&'Sensory',o.motor!==false&&'Motor',o.fwave!==false&&'Fwave'].filter(Boolean);
+  const label=[o.ncs&&'NCS'+(some.length<3?'_'+some.join('_'):''),(o.q||o.e)&&'MNSI'+(o.q&&o.e?'':o.q?'_PartA':'_PartB')].filter(Boolean).join('_');
+  try{const blob=kind==='pdf'?await makePdf(o):xlsx(sheets(o)),name=label+'_data_'+(o.list.length===1?o.list[0].sid.replace(/[^A-Za-z0-9_-]+/g,'')+'_':'')+today()+'.'+kind;
+    if(share){const file=new File([blob],name,{type:kind==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:name});return;}catch(x){if(x.name==='AbortError')return;}}
+      download(blob,name);alert('This browser cannot share this file directly, so it was downloaded instead. Attach it from your Downloads folder.');return;}
+    download(blob,name);
+  }catch(x){console.error(x);alert('Could not create the file. Check your internet connection and reload the app.');}
+}
+// ---- MNSI (items from the study's Malay patient version)
+const MQ=`Adakah betis dan/atau kaki anda merasa kebas?|Pernahkah anda merasa sakit seperti terbakar pada betis dan/atau kaki anda?|Adakah kaki anda terlalu sensitif terhadap sentuhan?|Adakah anda mengalami kekejangan otot pada betis dan/atau kaki anda?|Pernahkah anda merasa sakit mencucuk-cucuk pada betis dan/atau kaki anda?|Adakah anda merasa sakit apabila kulit anda bersentuhan dengan selimut?|Bila anda mandi, adakah anda dapat membezakan antara air panas dan air sejuk?|Pernahkah anda mengalami luka terbuka pada kaki anda?|Pernahkah doktor memberitahu bahawa anda menghidap neuropati diabetes (kerosakan saraf disebabkan penyakit kencing manis)?|Adakah anda rasa lemah seluruh badan pada kebanyakan masa?|Adakah gejala anda menjadi lebih teruk pada waktu malam?|Adakah betis dan/atau kaki anda sakit semasa berjalan?|Adakah anda dapat merasai kaki anda semasa berjalan?|Adakah kulit kaki anda terlalu kering sehingga ia merekah?|Pernahkah anda menjalani pembedahan pemotongan anggota badan (amputasi)?`.split('|');
+const EX=[['app','Foot appearance',[['Normal',0],['Not normal',1]]],['ulc','Ulceration',[['Absent',0],['Present',1]]],['ref','Ankle reflex',[['Present',0],['Present with reinforcement',.5],['Absent',1]]],['vib','Vibration at great toe',[['Present',0],['Reduced',.5],['Absent',1]]],['mono','10 g monofilament',[['Normal',0],['Reduced',.5],['Absent',1]]]];
+const SIGNS=['Deformities','Dry skin, callus','Infection','Fissure','Other'],SIDES=[['R','Right'],['L','Left']];
+let CUT=readPref('ncs-mnsi',{q:7,e:2});
+const mn=p=>p.mnsi||(p.mnsi={q:Array(15).fill(''),R:{signs:[]},L:{signs:[]},date:'',examiner:''});
+function score(p){const m=mn(p);let q=0,nq=0,e=0,mo=0,ne=0;
+  m.q.forEach((a,i)=>{if(!a)return;nq++;if(i!==3&&i!==9&&a===(i===6||i===12?'Tidak':'Ya'))q++;});
+  for(const[s]of SIDES)for(const[k,,o]of EX){const v=o.find(x=>x[0]===m[s][k]);if(!v)continue;ne++;k==='mono'?mo+=v[1]:e+=v[1];}
+  return{q,nq,e,mo,ne,total:e+mo};}
+const hasMnsi=p=>{const s=score(p);return s.nq+s.ne>0;};
+function verdict(p){const s=score(p);return['Questionnaire '+s.q+'/13 ('+s.nq+' of 15 answered): '+(s.q>=CUT.q?'POSITIVE':s.nq<15?'incomplete':'below cut-off'),
+  'Examination '+s.total+'/10 ('+s.ne+' of 10 recorded). Without monofilament '+s.e+'/8: '+(s.e>CUT.e?'POSITIVE':s.ne<10?'incomplete':'below cut-off')+(s.mo?'. Monofilament reduced or absent':'')];}
+// a row of large tap buttons; tapping the chosen one again clears it
+function seg(opts,get,pick,label){
+  const box=el('div',{className:'seg'});box.setAttribute('role','group');box.setAttribute('aria-label',label);
+  const bs=opts.map(([v,t])=>el('button',{type:'button',textContent:t,onclick:()=>{pick(get()===v?'':v);box.sync();}}));
+  box.sync=()=>bs.forEach((b,i)=>b.setAttribute('aria-pressed',String(get()===opts[i][0])));
+  box.append(...bs);box.sync();return box;}
+const YN=[['Ya','Ya'],['Tidak','Tidak']];
+const NORMAL={app:'Normal',ulc:'Absent',ref:'Present',vib:'Present',mono:'Normal'};
+function mnsiForm(p){const m=mn(p),out=el('div',{className:'alert'}),show=()=>out.replaceChildren(...verdict(p).map(t=>el('div',{},el('b',{},t))));
+  const set=()=>{p.verified=false;dirty();show();};
+  const inp=(o,k,type,label)=>{const i=el('input',{type,value:o[k]||''});i.oninput=()=>{o[k]=i.value;set();};return el('label',{},label,i);};
+  const feet=SIDES.map(([s,n])=>{const f=m[s],picks={},syncs=[];
+    const item=(title,ctl)=>el('div',{className:'item'},title,ctl);
+    const rows=EX.map(([k,t,o])=>{picks[k]=seg(o.map(x=>[x[0],x[0]]),()=>f[k]||'',v=>{f[k]=v;set();},n+' '+t);syncs.push(picks[k]);return item(t,picks[k]);});
+    const signs=el('div',{className:'seg'},...SIGNS.map(g=>{const b=el('button',{type:'button',textContent:g,onclick:()=>{const on=!f.signs.includes(g);f.signs=SIGNS.filter(x=>x===g?on:f.signs.includes(x));if(on)f.app='Not normal';b.setAttribute('aria-pressed',String(on));picks.app.sync();set();}});b.setAttribute('aria-pressed',String(f.signs.includes(g)));return b;}));
+    const count=seg(Array.from({length:11},(_,i)=>[String(i),String(i)]),()=>String(f.n??''),v=>{f.n=v;f.mono=v===''?'':+v>=8?'Normal':+v?'Reduced':'Absent';picks.mono.sync();set();},n+' monofilament correct out of 10');
+    count.classList.add('nums');
+    const normal=el('button',{type:'button',className:'btn g',textContent:'Set blank items to normal',onclick:()=>{for(const k in NORMAL)if(!f[k])f[k]=NORMAL[k];syncs.forEach(x=>x.sync());set();}});
+    return el('section',{},el('h3',{},n+' foot'),normal,rows[0],item('Signs seen (tap all that apply)',signs),inp(f,'spec','text','Other, specify'),...rows.slice(1,4),item('Monofilament: correct out of 10',count),rows[4]);});
+  const cut=(k,t)=>{const i=el('input',{type:'number',value:CUT[k]});i.onchange=()=>{CUT[k]=+i.value;localStorage.setItem('ncs-mnsi',JSON.stringify(CUT));show();};return el('label',{},t,i);};
+  show();return el('div',{},out,el('div',{className:'f'},inp(m,'date','date','Assessment date'),inp(m,'examiner','text','Examiner')),
+    el('h4',{},'A. Patient questionnaire (MNSIq-Mal)'),
+    el('div',{className:'dbtn'},el('button',{type:'button',className:'btn',textContent:'One at a time',onclick:()=>patientMode(p,true)}),el('button',{type:'button',className:'btn g',textContent:'Hand to patient',onclick:()=>patientMode(p,false)})),
+    ...MQ.map((t,i)=>el('div',{className:'qrow'},el('span',{},(i+1)+'. '+t),seg(YN,()=>m.q[i],v=>{m.q[i]=v;set();},'Question '+(i+1)))),
+    el('h4',{},'B. Physical assessment'),el('div',{className:'feet'},...feet),
+    el('button',{type:'button',className:'btn g',textContent:'Download or share MNSI',onclick:()=>exportDialog(p,{ncs:false,q:true,e:true})}),
+    el('details',{className:'abn'},el('summary',{},'Cut-offs'),el('div',{className:'f'},cut('q','Questionnaire positive at or above'),cut('e','Examination (without monofilament) positive above'))));}
+// one question per screen with large buttons; used by staff and by the patient
+function patientMode(p,staff){const m=mn(p),D=$('#pm');let at=Math.max(0,m.q.findIndex(a=>!a)),all=false,wait=false;
+  D.oncancel=e=>e.preventDefault();
+  const close=()=>{D.close();render();};
+  const answer=(i,v)=>{m.q[i]=v;p.verified=false;dirty();};
+  const btn=(t,f,g)=>el('button',{type:'button',className:'btn'+(g?' g':''),textContent:t,onclick:f});
+  const finish=()=>{const left=m.q.findIndex(a=>!a);if(left>=0){at=left;all=false;draw((m.q.filter(a=>!a).length)+' soalan belum dijawab');return;}
+    if(staff){close();return;}
+    D.replaceChildren(el('h2',{},'Terima kasih'),el('p',{},'Sila serahkan semula peranti ini kepada kakitangan.'),btn('Staff: continue',close,1));};
+  function draw(msg){
+    const head=[el('h2',{},'Soal selidik kaki'),el('p',{},'Sila jawab mengikut apa yang biasa anda rasa.')];
+    const foot=el('div',{className:'dbtn'},btn(staff?'Close':'Staff: close',close,1),btn('Selesai',finish));
+    const swap=btn(all?'Satu soalan setiap kali':'Tunjuk semua soalan',()=>{all=!all;draw();},1);
+    const note=el('p',{className:'err'},msg||'');
+    if(all){D.replaceChildren(...head,swap,...MQ.map((t,i)=>el('div',{className:'qrow'},el('span',{},(i+1)+'. '+t),seg(YN,()=>m.q[i],v=>answer(i,v),'Question '+(i+1)))),note,foot);return;}
+    const i=at,pick=seg(YN,()=>m.q[i],v=>{if(wait)return;answer(i,v);if(!v||i===MQ.length-1){draw();return;}wait=true;setTimeout(()=>{wait=false;if(D.open&&!all&&at===i){at=i+1;draw();}},250);},'Question '+(i+1));
+    const nav=el('div',{className:'dbtn'},btn('‹ Sebelum',()=>{at=Math.max(0,at-1);draw();},1),btn('Seterusnya ›',()=>{at=Math.min(MQ.length-1,at+1);draw();},1));
+    const dots=el('div',{className:'dots'},...MQ.map((t,j)=>el('button',{type:'button',textContent:j+1,className:(m.q[j]?'done':'')+(j===i?' on':''),onclick:()=>{at=j;draw();}})));
+    D.replaceChildren(...head,el('div',{className:'step'},el('progress',{max:MQ.length,value:m.q.filter(a=>a).length}),el('p',{className:'qt'},(i+1)+' / '+MQ.length+'. '+MQ[i]),pick),note,nav,dots,swap,el('p',{}),foot);
+  }
+  draw();if(!D.open)D.showModal();}
+const hasQ=p=>score(p).nq>0,hasE=p=>score(p).ne>0||SIDES.some(([s])=>{const f=mn(p)[s];return f.signs.length||f.n||f.spec;});
+const BOTH={q:true,e:true};
+function mnsiRows(p,anon,part=BOTH){const m=mn(p),v=verdict(p);return[['Assessment date',m.date],...(anon?[]:[['Examiner',m.examiner]]),
+  ...(part.q?[['Result A',hasQ(p)?v[0]:''],...m.q.map((a,i)=>['Q'+(i+1),a])]:[]),
+  ...(part.e?[['Result B',hasE(p)?v[1]:''],...SIDES.flatMap(([s,n])=>[...EX.map(([k,t])=>[n+' '+t,m[s][k]||'']),[n+' signs',m[s].signs.join(', ')],[n+' monofilament correct /10',m[s].n??''],...(anon?[]:[[n+' other',m[s].spec||'']])])]:[])];}
+const hasPart=(p,part)=>(part.q&&hasQ(p))||(part.e&&hasE(p));
+// scores stay blank (not 0) when that part was never recorded
+function mnsiTable(list,anon,part){
+  const cells=p=>{const s=score(p);return[...(part.q?[hasQ(p)?s.q:'']:[]),...(part.e?[score(p).ne?s.total:'',score(p).ne?s.e:'']:[]),...mnsiRows(p,anon,part).map(r=>num(r[1]))];};
+  const head=[...(part.q?['Questionnaire /13']:[]),...(part.e?['Exam /10','Exam without monofilament /8']:[]),...mnsiRows(blank(),anon,part).map(r=>r[0])];
+  return{head,row:p=>hasPart(p,part)?cells(p):head.map(()=>'')};}
+function mnsiSheets(list,anon,part){const o=[];
+  if((part.q||part.e)&&list.some(p=>hasPart(p,part))){const t=mnsiTable(list,anon,part);o.push(['MNSI',[['Study ID',...t.head],...list.filter(p=>hasPart(p,part)).map(p=>[p.sid,...t.row(p)])]]);}
+  const rd=list.flatMap(p=>FIELDS.filter(f=>f.series&&!(anon&&f.priv)).flatMap(f=>(p.series?.[f.k]||[]).map(x=>[p.sid,f.name,x.d,num(x.v),f.unit])));
+  if(rd.length)o.push(['Readings',[['Study ID','Measure','Date','Value','Unit'],...rd]]);return o;}
+// fill blanks from the other record; differing entries are kept and noted
+function mergeExtra(q,p){
+  if(p.mnsi){const a=mn(q),b=mn(p),diff=[];
+    const take=(o,n,k,label)=>{const v=n[k]??'';if(v==='')return;if((o[k]??'')==='')o[k]=v;else if(String(o[k])!==String(v))diff.push(label);};
+    b.q.forEach((v,i)=>take(a.q,b.q,i,'Q'+(i+1)));
+    for(const[s,n]of SIDES){for(const k of[...EX.map(x=>x[0]),'n','spec'])take(a[s],b[s],k,n+' '+k);a[s].signs=SIGNS.filter(g=>a[s].signs.includes(g)||b[s].signs.includes(g));}
+    take(a,b,'date','assessment date');take(a,b,'examiner','examiner');
+    if(diff.length)q.notes=[...(q.notes||[]),'New file has different MNSI entries (kept the earlier ones): '+diff.join(', ')];}
+  for(const k in p.series||{}){const a=(q.series||={})[k]||=[];for(const x of p.series[k])if(!a.some(y=>y.d===x.d&&y.v===x.v))a.push(x);a.sort((x,y)=>x.d.localeCompare(y.d));}}
+// ---- choose who and what goes into a file
+function exportDialog(one,preset){
+  if(!patients.length){alert('Add a file first.');return;}
+  const D=$('#exp'),BASE={ncs:true,sens:true,motor:true,fwave:true,q:true,e:true,merge:true,noNerve:[],noSide:[],noK:[],noFields:[],noSheet:[]};
+  let o={...BASE,...readPref('ncs-export',{}),...preset},mine=readPref('ncs-combos',{});
+  let who=one?'one':'all';const chosen=new Set(one?[one]:patients),open=new Set();
+  const list=()=>who==='all'?patients:who==='one'?[one]:patients.filter(p=>chosen.has(p));
+  const opts=()=>({...o,list:list(),ncs:o.ncs&&(o.sens||o.motor||o.fwave)});
+  const keepPref=()=>localStorage.setItem('ncs-export',JSON.stringify(o));
+  const QUICK=[['Everything',{}],['NCS only',{q:false,e:false}],['MNSI part A only',{ncs:false,e:false}],['MNSI part B only',{ncs:false,q:false}],['Sensory only',{motor:false,fwave:false,q:false,e:false}],['Motor only',{sens:false,fwave:false,q:false,e:false}],['F-waves only',{sens:false,motor:false,q:false,e:false}]];
+  const same=c=>Object.keys(BASE).every(k=>JSON.stringify(o[k])===JSON.stringify(c[k]));
+  const chip=(t,c)=>el('button',{type:'button',textContent:t,ariaPressed:String(same(c)),onclick:()=>{o=structuredClone(c);keepPref();draw();}});
+  const check=(t,on,set,off)=>{const i=el('input',{type:'checkbox',checked:on,disabled:!!off});i.onchange=()=>{set(i.checked);keepPref();draw();};return el('label',{},i,t);};
+  const tick=(k,t,off)=>check(t,o[k],v=>o[k]=v,off);
+  const group=(title,key,items)=>{if(!items.length)return'';const n=items.filter(([v])=>o[key].includes(v)).length;
+    const d=el('details',{open:open.has(key)},el('summary',{},title+(n?' ('+n+' left out)':' (all)')),...items.map(([v,t])=>check(t,!o[key].includes(v),on=>o[key]=on?o[key].filter(x=>x!==v):[...o[key],v])));
+    d.ontoggle=()=>d.open?open.add(key):open.delete(key);return d;};
+  const radio=(v,t)=>{const i=el('input',{type:'radio',name:'who',checked:who===v});i.onchange=()=>{who=v;draw();};return el('label',{},i,t);};
+  function draw(){const at=D.scrollTop,l=list(),any=(o.ncs&&(o.sens||o.motor||o.fwave))||o.q||o.e;
+    const uniq=k=>[...new Set(patients.flatMap(p=>[...p.rows,...p.fw].map(r=>r[k])).filter(Boolean))].map(v=>[v,v]);
+    const names=sheets({...opts(),noSheet:[]}).map(s=>s[0]),out=names.filter(n=>!o.noSheet.includes(n));
+    const lines=[];if(!l.length)lines.push('Choose at least one patient.');else if(!any)lines.push('Choose at least one kind of information.');
+    else{lines.push(l.length+' patient(s). Excel sheets: '+(out.join(', ')||'none'));
+      for(const[k,has,t]of[['q',hasQ,'questionnaire'],['e',hasE,'foot examination']])if(o[k]){const n=l.filter(p=>!has(p)).length;if(n)lines.push(n+' patient(s) have no '+t+' recorded.');}}
+    const act=(t,kind,share,g)=>el('button',{type:'button',className:'btn'+(g?' g':''),textContent:t,disabled:!l.length||!any||(kind==='xlsx'&&!out.length),onclick:()=>output(kind,share,opts())});
+    D.replaceChildren(el('div',{className:'dh'},el('h2',{},'Download or share'),el('button',{type:'button',className:'btn g',textContent:'Close',onclick:()=>D.close()})),
+      el('h3',{},'Which patients'),...(one?[radio('one','Only '+one.sid+' '+(one.name||''))]:[]),radio('all','All patients ('+patients.length+')'),radio('some','Choose patients'),
+      who==='some'?el('div',{className:'who'},...patients.map(p=>check(p.sid+'  '+(p.name||'(no name)'),chosen.has(p),v=>v?chosen.add(p):chosen.delete(p)))):'',
+      el('h3',{},'Quick picks'),el('div',{className:'seg'},...QUICK.map(([t,c])=>chip(t,{...BASE,...c}))),
+      ...(Object.keys(mine).length?[el('h3',{},'My combinations'),el('div',{className:'seg'},...Object.entries(mine).map(([t,c])=>chip(t,{...BASE,...c})))]:[]),
+      el('h3',{},'Or build your own'),el('div',{className:'cols'},el('section',{},tick('ncs','NCS results'),
+      o.ncs?el('div',{className:'sub'},tick('sens','Sensory'),tick('motor','Motor'),tick('fwave','F-waves'),group('Nerves','noNerve',uniq('nerve')),group('Sides','noSide',uniq('side')),group('Measurements','noK',K.map(k=>[k,PN[k]||k]))):''),el('section',{},
+      tick('q','MNSI part A: questionnaire'),tick('e','MNSI part B: foot examination'),tick('merge','Merge MNSI into the Wide sheet',!(o.ncs&&(o.sens||o.motor)&&(o.q||o.e))))),
+      group('Patient details','noFields',PF.filter(([k])=>k!=='sid'&&k!=='raw')),group('Excel sheets','noSheet',names.concat(o.noSheet.filter(n=>!names.includes(n))).map(n=>[n,n])),
+            el('div',{className:'dbtn'},el('button',{type:'button',className:'btn g',textContent:'Save this combination',onclick:()=>{const n=(prompt('Name this combination')||'').trim();if(!n)return;mine[n]=structuredClone(o);localStorage.setItem('ncs-combos',JSON.stringify(mine));draw();}}),
+        el('button',{type:'button',className:'btn g',textContent:'Delete saved',disabled:!Object.values(mine).some(c=>same({...BASE,...c})),onclick:()=>{for(const n in mine)if(same({...BASE,...mine[n]}))delete mine[n];localStorage.setItem('ncs-combos',JSON.stringify(mine));draw();}})),
+      el('div',{className:'foot'},el('div',{className:'sum'},...lines.map(t=>el('div',{},t))),el('div',{className:'four'},act('Download Excel','xlsx',false),act('Download PDF','pdf',false),act('Share Excel','xlsx',true,1),act('Share PDF','pdf',true,1))));
+    D.scrollTop=at;}
+  draw();D.showModal();}
+// ---- dated readings, range and required notes
+const outside=(f,v)=>v===''||f?.type!=='Number'?'':f.lo!==''&&f.lo!=null&&+v<+f.lo?'Below normal ('+f.lo+')':f.hi!==''&&f.hi!=null&&+v>+f.hi?'Above normal ('+f.hi+')':'';
+function readings(p,f){const a=(p.series||={})[f.k]||=[];if(!a.length&&p[f.k])a.push({d:'',v:p[f.k]});
+  const d=el('input',{type:'date',value:today(),ariaLabel:'Date'}),v=el('input',{inputMode:'decimal',placeholder:'New value',ariaLabel:f.name});
+  const upd=()=>{p[f.k]=a.length?a[a.length-1].v:'';p.verified=false;dirty();render();};
+  return el('div',{className:'w'},el('b',{},fieldLabel(f)),...a.map((x,i)=>el('div',{className:'frow'},el('span',{},(x.d||'No date')+': '+x.v+' '+f.unit+'  '+outside(f,x.v)),el('button',{className:'link',textContent:'Remove',onclick:()=>{if(confirm('Remove this reading?')){a.splice(i,1);upd();}}}))),
+    el('div',{className:'dbtn'},d,v),el('button',{className:'btn g',textContent:'Add reading',onclick:()=>{if(!v.value.trim())return;a.push({d:d.value,v:v.value.trim()});a.sort((x,y)=>x.d.localeCompare(y.d));upd();}}),el('small',{},f.help||''));}
+// ---- password lock, encrypted autosave
+const HOURS5=5*60*60*1000,CFG='ncs-lock';
+let KEY=null,unlockedAt=0,ready=false,saveTimer=null,pending=false,saving=0,chain=Promise.resolve();
+const idb=new Promise((ok,no)=>{const q=indexedDB.open('ncs',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});
+async function store(op,key,val){const db=await idb;return new Promise((ok,no)=>{const t=db.transaction('s',op==='get'?'readonly':'readwrite'),s=t.objectStore('s');
+  const q=op==='get'?s.get(key):op==='put'?s.put(val,key):s.delete(key);t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error);});}
+const enc=new TextEncoder(),dec=new TextDecoder();
+async function derive(pw,salt){const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function seal(text,key){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv,data:await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(text))};}
+const open_=async(box,key)=>dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:box.iv},key,box.data));
+function dirty(){unsaved=true;if(!ready)return;pending=true;if(!saveTimer)saveTimer=setTimeout(flush,400);}
+function flush(){clearTimeout(saveTimer);saveTimer=null;if(!ready||!pending)return chain;pending=false;saving++;
+  chain=chain.then(async()=>{await store('put','work',await seal(JSON.stringify(patients),KEY));$('#saved').textContent='Autosaved on this device at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});})
+    .catch(x=>{console.error(x);pending=true;$('#saved').textContent='Autosave failed. Press Save work now.';}).finally(()=>saving--);
+  return chain;}
+async function lock(){await flush();if(pending){alert('Autosave failed. Press Save work before locking.');return;}ready=false;await store('delete','session');location.reload();}
+function checkTime(){if(ready&&!busy&&Date.now()-unlockedAt>HOURS5)lock();}
+async function enter(key,at){
+  KEY=key;unlockedAt=at;const box=await store('get','work');
+  if(box){patients=JSON.parse(await open_(box,key));}
+  ready=true;document.body.classList.remove('locked');$('#lock').replaceChildren();render();
+  if(patients.length)say('Restored your autosaved work ('+patients.length+' records).');
+  navigator.storage?.persist?.();
+}
+function lockScreen(){
+  const cfg=JSON.parse(localStorage.getItem(CFG)||'null'),setup=!cfg;
+  const pw=el('input',{type:'password',placeholder:'Password',autocomplete:setup?'new-password':'current-password',required:true});
+  const pw2=el('input',{type:'password',placeholder:'Type it again',autocomplete:'new-password',required:true});
+  const msg=el('p',{className:'err'}),go=el('button',{className:'btn',textContent:setup?'Set password':'Unlock'});
+  const form=el('form',{className:'card'},el('img',{src:'icon-192.png',alt:''}),el('h2',{},'NCS Extractor'),
+    el('p',{},setup?'Create a password for this device (8 characters or more). It cannot be recovered.':'Enter your password to continue.'),pw,...(setup?[pw2]:[]),msg,go);
+  if(!setup)form.append(el('button',{type:'button',className:'link',textContent:'Forgot password?',onclick:erase}));
+  form.onsubmit=async e=>{e.preventDefault();msg.textContent='';
+    if(setup&&pw.value.length<8){msg.textContent='Use at least 8 characters.';return;}
+    if(setup&&pw.value!==pw2.value){msg.textContent='The two passwords do not match.';return;}
+    go.disabled=true;
+    try{const salt=setup?crypto.getRandomValues(new Uint8Array(16)):Uint8Array.from(cfg.salt),key=await derive(pw.value,salt);
+      if(setup){const c=await seal('ok',key);await store('delete','work');localStorage.setItem(CFG,JSON.stringify({salt:[...salt],iv:[...c.iv],data:[...new Uint8Array(c.data)]}));}
+      else{try{await open_({iv:Uint8Array.from(cfg.iv),data:Uint8Array.from(cfg.data)},key);}catch{await new Promise(r=>setTimeout(r,1500));msg.textContent='Wrong password.';go.disabled=false;return;}}
+      const at=Date.now();await store('put','session',{key,at});await enter(key,at);
+    }catch(x){console.error(x);msg.textContent='Could not open the saved data on this device.';go.disabled=false;}};
+  $('#lock').replaceChildren(form);pw.focus();
+}
+async function erase(){if(!confirm('Erase the password and ALL autosaved records on this device? Files you already downloaded are not affected.'))return;
+  ready=false;await store('delete','work');await store('delete','session');localStorage.removeItem(CFG);localStorage.removeItem('ncs-backup');unsaved=false;pending=false;location.reload();}
+async function boot(){
+  try{const s=await store('get','session');
+    if(s&&localStorage.getItem(CFG)&&Date.now()-s.at<HOURS5){await enter(s.key,s.at);return;}
+    await store('delete','session');lockScreen();
+  }catch(x){console.error(x);$('#lock').textContent='This browser cannot store data securely. Open the app in Chrome, not in private mode.';}
+}
+// ---- crop and rotate before reading
+function cropDialog(img,label){return new Promise(done=>{
+  const D=$('#crop'),cv=el('canvas'),ctx=cv.getContext('2d');let turn=0,box={x0:0,y0:0,x1:1,y1:1},drag=null;
+  const size=()=>turn%2?[img.height,img.width]:[img.width,img.height];
+  const paint=(c,w,h)=>{c.save();c.translate(w/2,h/2);c.rotate(turn*Math.PI/2);const a=turn%2?h:w,b=turn%2?w:h;c.drawImage(img,-a/2,-b/2,a,b);c.restore();};
+  const draw=()=>{const[W,H]=size(),s=Math.min(1,900/Math.max(W,H));cv.width=W*s;cv.height=H*s;paint(ctx,cv.width,cv.height);
+    const x=box.x0*cv.width,y=box.y0*cv.height,w=(box.x1-box.x0)*cv.width,h=(box.y1-box.y0)*cv.height;
+    ctx.fillStyle='#0008';ctx.fillRect(0,0,cv.width,y);ctx.fillRect(0,y+h,cv.width,cv.height);ctx.fillRect(0,y,x,h);ctx.fillRect(x+w,y,cv.width,h);
+    const r=Math.max(10,cv.width/45);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(x,y,w,h);ctx.fillStyle='#f2a93b';
+    for(const[px,py]of[[x,y],[x+w,y],[x,y+h],[x+w,y+h]]){ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.fill();}};
+  const at=e=>{const r=cv.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))];};
+  cv.onpointerdown=e=>{const[x,y]=at(e);drag=[Math.abs(x-box.x0)<Math.abs(x-box.x1)?'x0':'x1',Math.abs(y-box.y0)<Math.abs(y-box.y1)?'y0':'y1'];cv.setPointerCapture(e.pointerId);move(e);};
+  const move=e=>{if(!drag)return;const[x,y]=at(e),[a,b]=drag;box[a]=a==='x0'?Math.min(x,box.x1-.1):Math.max(x,box.x0+.1);box[b]=b==='y0'?Math.min(y,box.y1-.1):Math.max(y,box.y0+.1);draw();};
+  cv.onpointermove=move;cv.onpointerup=cv.onpointercancel=()=>drag=null;
+  const rot=n=>{turn=(turn+n+4)%4;box={x0:0,y0:0,x1:1,y1:1};draw();};
+  const end=v=>{D.oncancel=null;D.close();done(v);};
+  const read=()=>{const[W,H]=size(),full=el('canvas',{width:W,height:H});paint(full.getContext('2d'),W,H);
+    const out=el('canvas',{width:Math.round((box.x1-box.x0)*W),height:Math.round((box.y1-box.y0)*H)});out.getContext('2d').drawImage(full,box.x0*W,box.y0*H,out.width,out.height,0,0,out.width,out.height);end(out);};
+  const b=(t,f,g)=>el('button',{type:'button',className:'btn'+(g?' g':''),textContent:t,onclick:f});
+  D.replaceChildren(el('h3',{},'Crop and rotate: '+label),el('p',{},'Drag the orange corners around the report page.'),cv,
+    el('div',{className:'dbtn'},b('⟲ Rotate left',()=>rot(-1),1),b('Rotate right ⟳',()=>rot(1),1),b('Skip this file',()=>end(null),1),b('Read this page',read)));
+  D.oncancel=()=>done(null);draw();D.showModal();});}
+// ---- label table cells so phones can show cards
+function labelCells(){for(const t of document.querySelectorAll('#main table')){t.classList.add('cards');const h=[...t.querySelectorAll('th')].map(x=>x.textContent);
+  for(const tr of t.querySelectorAll('tr:not(.grp):not(.note)'))[...tr.children].forEach((c,i)=>{if(c.tagName==='TD')c.dataset.l=h[i]||'';});}}
+$('#chk').checked=readPref('ncs-check',true);$('#chk').onchange=()=>localStorage.setItem('ncs-check',$('#chk').checked);
+FIELDS.forEach(useField);$('#fl').onclick=()=>{$('#set').close();fieldsDialog();};
+$('#so').onclick=()=>$('#set').showModal();
+$('#rf').onclick=()=>{$('#set').close();if(['records','all','sum'].includes(view))mainView=view;view='ref';render();};$('#mk').checked=readPref('ncs-mark',true);$('#mk').onchange=()=>localStorage.setItem('ncs-mark',$('#mk').checked);
+$('#lk').onclick=()=>{if(busy)return;lock();};$('#wipe').onclick=erase;
+setInterval(checkTime,30000);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else checkTime();});
+boot();
+</script></body></html>
